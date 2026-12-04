@@ -16,6 +16,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *                             email later doesn't demote anyone (admins can also be made in the app)
  * @param endSessionUri        the provider's logout page, to end its session too when someone logs out
  *                             of the app. Optional: Google has none, so there logout ends ours only
+ * @param allowedEmails        an invite list: these exact addresses may sign in whatever their domain
+ *                             (still verified, still from a trusted issuer). How the AWS deployment
+ *                             works without a Workspace domain
  */
 @ConfigurationProperties("app.auth")
 public record AuthProperties(
@@ -24,11 +27,18 @@ public record AuthProperties(
         List<String> allowedEmailDomains,
         boolean requireHostedDomain,
         List<String> adminEmails,
-        String endSessionUri) {
+        String endSessionUri,
+        List<String> allowedEmails) {
 
     public AuthProperties {
         allowedIssuers = allowedIssuers == null ? List.of() : List.copyOf(allowedIssuers);
-        allowedEmailDomains = allowedEmailDomains == null ? List.of() : List.copyOf(allowedEmailDomains);
-        adminEmails = adminEmails == null ? List.of() : List.copyOf(adminEmails);
+        allowedEmailDomains = cleaned(allowedEmailDomains);
+        adminEmails = cleaned(adminEmails);
+        allowedEmails = cleaned(allowedEmails);
+    }
+
+    /** Lists set from an environment variable arrive comma-separated and may be empty: drop blanks. */
+    private static List<String> cleaned(List<String> values) {
+        return values == null ? List.of() : values.stream().map(String::strip).filter(v -> !v.isEmpty()).toList();
     }
 }

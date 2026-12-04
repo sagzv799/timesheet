@@ -11,6 +11,8 @@ public enum SignInRefusal {
     EMAIL_NOT_VERIFIED("email_not_verified"),
     DOMAIN_NOT_ALLOWED("domain_not_allowed"),
     NOT_A_COMPANY_ACCOUNT("not_a_company_account"),
+    /** Not on the invite list, where there's no company domain to admit people by. */
+    NOT_INVITED("not_invited"),
 
     // From UserProvisioning: the person is fine, but their account in the app isn't.
     ACCOUNT_DISABLED("account_disabled"),

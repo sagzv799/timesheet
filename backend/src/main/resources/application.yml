@@ -18,8 +18,11 @@ spring:
       initialize-schema: never
 
 server:
-  # Behind CloudFront and the load balancer in AWS: trust X-Forwarded-* for scheme and host.
+  # Locally (Vite dev server proxy) forwarded headers are trusted; the aws profile switches this off.
   forward-headers-strategy: framework
+  tomcat:
+    # Redirects say "/path", not "http://host/path", so the browser stays on the address it used.
+    use-relative-redirects: true
   servlet:
     session:
       # Idle timeout. A timesheet tab stays open all day, and a running timer shouldn't log you out.
@@ -35,7 +38,16 @@ server:
     include-message: never
     include-stacktrace: never
 
+# Shown on /actuator/info. The release pipeline checks this to know its version is the one serving.
+info:
+  app:
+    name: timesheet
+    version: ${APP_VERSION:dev}
+
 management:
+  info:
+    env:
+      enabled: true
   endpoints:
     web:
       exposure:

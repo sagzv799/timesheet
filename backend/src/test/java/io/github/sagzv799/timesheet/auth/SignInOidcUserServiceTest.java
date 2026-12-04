@@ -33,7 +33,7 @@ class SignInOidcUserServiceTest {
     static final String ALICE_SUB = "11111111-1111-4111-8111-111111111111";
 
     final SignInPolicy policy = new SignInPolicy(
-            new AuthProperties("keycloak", List.of(ISSUER), List.of("firm.test"), false, List.of(), null));
+            new AuthProperties("keycloak", List.of(ISSUER), List.of("firm.test"), false, List.of(), null, List.of()));
 
     final List<SignInIdentity> provisioned = new ArrayList<>();
 

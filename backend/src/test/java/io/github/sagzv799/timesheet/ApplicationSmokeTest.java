@@ -29,6 +29,13 @@ class ApplicationSmokeTest {
     }
 
     @Test
+    void infoSaysWhichVersionIsRunning() throws Exception {
+        mvc.perform(get("/actuator/info"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.app.version").value("dev"));
+    }
+
+    @Test
     void apiNeedsSignInAndAnswers401NotARedirect() throws Exception {
         mvc.perform(get("/api/anything")).andExpect(status().isUnauthorized());
     }

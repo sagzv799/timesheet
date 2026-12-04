@@ -17,8 +17,8 @@ class SignInPolicyTest {
     static final String KEYCLOAK = "http://localhost:8081/realms/timesheet";
     static final String GOOGLE = "https://accounts.google.com";
 
-    final SignInPolicy keycloak = new SignInPolicy(new AuthProperties("keycloak", List.of(KEYCLOAK), List.of("firm.test"), false, List.of(), null));
-    final SignInPolicy google = new SignInPolicy(new AuthProperties("google", List.of(GOOGLE), List.of("firm.com"), true, List.of(), null));
+    final SignInPolicy keycloak = new SignInPolicy(new AuthProperties("keycloak", List.of(KEYCLOAK), List.of("firm.test"), false, List.of(), null, List.of()));
+    final SignInPolicy google = new SignInPolicy(new AuthProperties("google", List.of(GOOGLE), List.of("firm.com"), true, List.of(), null, List.of()));
 
     @Test
     void companyEmailFromTheTrustedIssuerIsLetIn() {
@@ -88,11 +88,62 @@ class SignInPolicyTest {
         }
     }
 
+    /** The AWS demo setup: no Workspace domain, personal Google accounts, an explicit invite list. */
+    @Nested
+    class InviteList {
+
+        final SignInPolicy invites = new SignInPolicy(new AuthProperties("google",
+                List.of(GOOGLE), List.of(), false, List.of(), null, List.of("you@gmail.com", " Reviewer@Example.com ")));
+
+        @Test
+        void invitedPersonalAccountIsLetIn() {
+            assertThat(invites.check(new Claims(GOOGLE, "you@gmail.com", true, null))).isEmpty();
+            assertThat(invites.check(new Claims(GOOGLE, "reviewer@example.com", true, null)))
+                    .as("list entries are trimmed and compared ignoring case").isEmpty();
+        }
+
+        @Test
+        void anyoneElseIsToldTheyWerentInvited() {
+            assertThat(invites.check(new Claims(GOOGLE, "stranger@gmail.com", true, null)))
+                    .contains(SignInRefusal.NOT_INVITED);
+        }
+
+        @Test
+        void invitedButUnverifiedOrFromTheWrongIssuerIsStillRefused() {
+            assertThat(invites.check(new Claims(GOOGLE, "you@gmail.com", false, null)))
+                    .contains(SignInRefusal.EMAIL_NOT_VERIFIED);
+            assertThat(invites.check(new Claims("https://evil.test", "you@gmail.com", true, null)))
+                    .contains(SignInRefusal.ISSUER_NOT_ALLOWED);
+        }
+
+        @Test
+        void withACompanyDomainTooBothWaysInWork() {
+            var both = new SignInPolicy(new AuthProperties("google", List.of(GOOGLE), List.of("firm.com"), true,
+                    List.of(), null, List.of("contractor@gmail.com")));
+
+            assertThat(both.check(new Claims(GOOGLE, "alice@firm.com", true, "firm.com"))).isEmpty();
+            assertThat(both.check(new Claims(GOOGLE, "contractor@gmail.com", true, null))).isEmpty();
+            assertThat(both.check(new Claims(GOOGLE, "alice@firm.com", true, null)))
+                    .as("domain path still demands a Workspace account").contains(SignInRefusal.NOT_A_COMPANY_ACCOUNT);
+            assertThat(both.check(new Claims(GOOGLE, "stranger@gmail.com", true, null)))
+                    .contains(SignInRefusal.DOMAIN_NOT_ALLOWED);
+        }
+
+        @Test
+        void anEmptyListFromTheEnvironmentLetsNobodyIn() {
+            // ALLOWED_EMAILS="" arrives as a list with one blank entry.
+            assertThatThrownBy(() -> new SignInPolicy(new AuthProperties("google", List.of(GOOGLE), List.of(), false,
+                    List.of(), null, List.of(""))))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("Nobody could sign in");
+        }
+    }
+
     @Test
     void misconfigurationFailsAtStartupNotAtSignIn() {
-        assertThatThrownBy(() -> new SignInPolicy(new AuthProperties("keycloak", List.of(), List.of("firm.test"), false, List.of(), null)))
+        assertThatThrownBy(() -> new SignInPolicy(new AuthProperties("keycloak", List.of(), List.of("firm.test"), false, List.of(), null, List.of())))
                 .isInstanceOf(IllegalStateException.class);
-        assertThatThrownBy(() -> new SignInPolicy(new AuthProperties("keycloak", List.of(KEYCLOAK), null, false, List.of(), null)))
+        assertThatThrownBy(() -> new SignInPolicy(new AuthProperties("keycloak", List.of(KEYCLOAK), null, false, List.of(), null, List.of())))
                 .isInstanceOf(IllegalStateException.class);
     }
 

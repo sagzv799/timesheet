@@ -1,0 +1,56 @@
+# Running in AWS (ECS). Every value comes from the task's environment, which Terraform fills in from
+# RDS, Secrets Manager and Parameter Store.
+
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          # Spring knows Google's endpoints; only the client and scopes are ours.
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope: openid,profile,email
+
+  datasource:
+    # TLS to RDS, verifying the server's certificate against Amazon's CA bundle baked into the image.
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME:timesheet}?sslmode=verify-full&sslrootcert=/app/rds-ca.pem
+    # The app's own role: rows only, never the schema or the audit trail (see V3).
+    username: timesheet_app
+    password: ${APP_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+  flyway:
+    # Migrations run as the owner, whose password RDS creates and rotates in Secrets Manager.
+    user: ${DB_OWNER_USERNAME}
+    password: ${DB_OWNER_PASSWORD}
+
+app:
+  auth:
+    registration-id: google
+    # Google's ID tokens name their issuer either way.
+    allowed-issuers:
+      - https://accounts.google.com
+      - accounts.google.com
+    # No Workspace domain for this deployment: sign-in is by invite list only (see SignInPolicy).
+    # Both lists come from Parameter Store, comma-separated, so nobody's email is in the repository.
+    allowed-email-domains: []
+    require-hosted-domain: false
+    allowed-emails: ${ALLOWED_EMAILS}
+    admin-emails: ${ADMIN_EMAILS}
+    # Google has no logout page to send people to; logging out ends our session only.
+  # The address people use (CloudFront). The app takes its scheme and host from this, never from
+  # request headers (see PublicUrlFilter).
+  public-url: ${PUBLIC_URL}
+  database:
+    # Set on timesheet_app after each migration run (AppRolePasswordCallback).
+    app-role-password: ${APP_DB_PASSWORD}
+
+server:
+  # Behind CloudFront: forwarded headers can't be trusted to describe the browser's view (the load
+  # balancer rewrites them), and app.public-url already does.
+  forward-headers-strategy: none
+  servlet:
+    session:
+      cookie:
+        secure: true

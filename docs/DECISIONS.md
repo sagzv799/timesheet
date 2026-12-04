@@ -174,3 +174,141 @@ skips existing rows, so it's safe to run twice. Tests and AWS don't have `db/see
 - **Sessions outlive deploys**, so the session principal (`AppUser`) is stored serialized in Postgres.
   Changes to it must stay serialization-compatible (adding a field is fine; renaming or removing isn't),
   or every open session breaks on the next deploy.
+
+## AWS access (Phase 3)
+
+- **No stored AWS keys anywhere.** GitHub Actions signs in to AWS with GitHub's own short-lived token
+  (OIDC). Each role trusts only specific runs of this one repository.
+- **Two roles.** `timesheet-github-plan` is read-only (plus writing Terraform's lock file); pull
+  requests and `main` use it to show what would change. `timesheet-github-deploy` can change things,
+  and only runs in the GitHub environment `production` can use it, so the rules for who deploys live
+  in the repo's environment settings (only `v*` tags; optionally a required reviewer).
+- **The deploy role is broad on purpose**: AWS's PowerUserAccess plus IAM limited to roles and
+  policies named `timesheet-*`, and an explicit deny on changing the two GitHub roles themselves. An
+  exact action list for everything Terraform touches (VPC, load balancer, CloudFront, ECS, RDS, ECR,
+  secrets, logs) is long and breaks with provider upgrades. The trade-off: a stolen deploy token could
+  do a lot in this account for up to an hour, but it can't grant itself more, and only a `production`
+  run can get one.
+- **The roles trust GitHub's immutable subject format** (`repo:sagzv799@<owner id>/<repo>@<repo id>:…`),
+  which this repository uses. Because it includes numeric ids, a repository created later under the
+  same name (after a delete or rename) can't use the roles. Found when the first CI run was refused:
+  CloudTrail showed the subject GitHub actually sent.
+- **Terraform state** lives in a versioned, encrypted, private S3 bucket with S3's native lock file, so
+  there's no DynamoDB lock table. The bootstrap stack that creates the bucket keeps its own state
+  locally; its README says how to move it into the bucket.
+
+## Network
+
+- **One VPC, two availability zones** (RDS requires two). Public subnets hold the load balancer and the
+  app containers; private subnets hold the database, with no route to or from the internet.
+- **No NAT gateway.** The containers get public IPs so they can reach ECR, Secrets Manager, CloudWatch
+  and Google directly. A NAT gateway costs about $32 a month and adds nothing here: the containers'
+  security group only lets the load balancer in, so a public IP doesn't make them reachable.
+- **Each security group opens one door:** CloudFront to the load balancer (port 80, using AWS's
+  managed list of CloudFront's addresses), the load balancer to the app (8080), the app to the
+  database (5432). The app's only other way out is HTTPS. The database group has no outbound rules.
+- **The VPC's default security group is emptied**, so anything launched without a group gets no access.
+- **Not done:** VPC flow logs (cost; nothing to investigate yet), private VPC endpoints instead of
+  public IPs (cost again: several endpoints at ~$7 a month each).
+
+## Database in AWS
+
+- **RDS Postgres 17, `db.t4g.micro`, single availability zone.** Plenty for ~40 people logging time.
+  Multi-AZ would double the cost for a standby that a timesheet app can live without for the minutes
+  a restore takes. Encrypted storage (20 GB, grows to 50), 7 days of automated backups, a final
+  snapshot on delete, deletion protection on.
+- **TLS required** (`rds.force_ssl`), and the app verifies the server's certificate against Amazon's
+  CA bundle baked into the image (`sslmode=verify-full`).
+- **Two database users.** Migrations run as the owner, whose password RDS generates, stores and
+  rotates in Secrets Manager. The running app connects as `timesheet_app` (created in V3), which can
+  read and write rows and nothing else: no schema changes, no `TRUNCATE`, and on `audit_log` only
+  `SELECT` and `INSERT`. This backs up the audit trigger and closes the `TRUNCATE` gap noted above.
+  A test connects as `timesheet_app` and checks each of these.
+- **The app user's password never touches Terraform state or the repo.** Terraform generates it as an
+  ephemeral value and writes it to Secrets Manager with a write-only attribute; Flyway sets it on the
+  role at startup, as the owner. Bumping `app_db_password_version` and redeploying rotates it.
+- **Locally nothing changes:** the role exists but can't log in, and the app uses the Compose user.
+
+## Running the app in AWS
+
+- **ECS on Fargate, one ARM (Graviton) task with 0.5 vCPU and 1 GB.** No servers to patch; Graviton is
+  about 20% cheaper than x86 on Fargate. The Docker build stage runs on the build machine's own
+  architecture (the jar runs anywhere), so building the ARM image doesn't emulate the slow part.
+- **Rolling deploys with automatic rollback.** The new task must pass the load balancer's readiness
+  check before the old one stops, so a deploy has no downtime; a release that never gets healthy is
+  rolled back by ECS (deployment circuit breaker). `terraform apply` waits for the outcome, so a bad
+  release fails the release pipeline.
+- **Readiness, not liveness, decides traffic**: a container that's running but can't reach its
+  database gets none.
+- **Secrets go from Secrets Manager straight into the container's environment** at start. They aren't
+  in the task definition, Terraform state or logs. The execution role can read exactly the app's two
+  secrets; the app itself has no AWS permissions at all (it calls no AWS APIs).
+- **Images:** release tags can't be overwritten in ECR (`v1.2.0` always means the same image), images
+  are scanned on push, the last 20 releases are kept for rollback.
+- **Logs** go to CloudWatch, kept 30 days. Container Insights is off (extra cost).
+- **One task, no autoscaling.** 40 people logging time is a tiny load; a second task would only buy
+  availability during an AWS zone failure, at double the compute cost.
+
+## CloudFront and the app's own address
+
+- **CloudFront is the front door**, with HTTPS on its own `*.cloudfront.net` certificate, so no domain
+  or certificate has to be bought or managed. A custom domain later is an ACM certificate plus an alias.
+- **Only the hashed `/assets/*` files are cached** at the edge. The page, the API, sign-in and logout
+  are never cached and reach the app with all headers, cookies and query strings (except Host).
+- **AWS's managed security-headers policy** adds HSTS, `X-Content-Type-Options`, `X-Frame-Options`
+  and `Referrer-Policy` to every response.
+- **The load balancer only answers our distribution.** Its security group allows only CloudFront's
+  addresses, but every CloudFront customer shares those, so CloudFront also sends a secret header and
+  the load balancer returns 403 without it. The secret is generated by Terraform and lives in its
+  state; leaking it would still only let other CloudFront distributions in, not the open internet.
+- **CloudFront to the load balancer is plain HTTP** inside AWS's network: there's no certificate for
+  the load balancer's own `*.elb.amazonaws.com` name. A custom domain would allow HTTPS on this hop too.
+- **The app is told its address instead of guessing it.** The load balancer overwrites
+  `X-Forwarded-Proto` with `http`, and CloudFront doesn't pass on the host the browser used, so the app
+  would think it lives at `http://<load balancer>` and build sign-in return addresses, logout
+  redirects and cookies for the wrong place. In AWS, `PUBLIC_URL` (the CloudFront address) is set on
+  every request by `PublicUrlFilter`, and forwarded headers are ignored entirely, so a forged
+  `X-Forwarded-Host` can't steer the sign-in redirect. Redirects are relative everywhere.
+- **Not done:** AWS WAF (about $5 a month plus per-request charges), CloudFront access logs.
+
+## Sign-in in AWS: Google with an invite list
+
+- **No Google Workspace domain is available for this deployment**, so the company-domain rule (with
+  Google's `hd` check) would let nobody in. Instead `SignInPolicy` has a second way in: an exact
+  invite list (`app.auth.allowed-emails`). Issuer and email verification are still required. Locally
+  Keycloak keeps the domain rule; a real company would use the domain rule in AWS too, and the invite
+  list only for contractors.
+- **Refusals say why**: someone not on the list is told they haven't been invited (`not_invited`),
+  not that they're outside the company.
+- **Google's own "Testing" mode is a second gate:** the OAuth consent screen stays in Testing with the
+  same people as test users, so Google refuses everyone else before the app even sees them.
+- **No personal or secret values in the repository or Terraform state.** The invite and admin lists
+  live in Parameter Store (Terraform creates them with a placeholder and ignores the value after);
+  the Google client secret lives in Secrets Manager (Terraform creates an empty secret; a person puts
+  the value in). ECS reads all of them at task start. The client ID isn't secret and is in
+  `terraform.tfvars`.
+- **Logout ends only our session**: Google has no logout page for apps to send people to.
+- **A test boots the whole app with the `aws` profile** (`AwsProfileStartupTest`), so a broken
+  `application-aws.yml` fails the build instead of producing a container that won't start in ECS.
+
+## Releases
+
+- **A release is a version tag** (`git tag v1.2.3 && git push origin v1.2.3`). The release workflow
+  runs all of CI against the tagged commit, builds the ARM image, pushes it to ECR as that version,
+  and runs `terraform apply` with it. The image tag is the only thing that changes between releases,
+  and it's an ordinary Terraform variable, so infrastructure and app deploy the same way.
+- **The pipeline checks the right version is live.** ECS can roll a bad release back and still report
+  the service "steady", so after the apply a smoke test asks `/actuator/info` through CloudFront and
+  only passes if it reports the new version and health is `UP`.
+- **Re-running a release works.** Tags are immutable in ECR, so if the image is already there it's
+  reused instead of failing the push.
+- **One release at a time**; a second tag waits rather than racing the first.
+- **Pull requests show their Terraform plan** in the run summary, using the read-only role, planned
+  against the live release so only the PR's own infrastructure changes appear.
+- **Rolling back** is re-running an older tag's release workflow from the Actions tab: its image is
+  still in ECR, so it's reused and deployed as before. No new tag needed.
+- **Known gap: no protection rules on the `production` environment.** Setting them (only `v*` tags may
+  deploy; a required reviewer) needs admin rights on the repository, which this account doesn't have
+  in the organisation that hosted it. Until someone with admin adds them, anyone with write access could
+  push a workflow that deploys. The deploy role still can't do anything outside this project's
+  resources and roles.

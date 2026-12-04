@@ -137,7 +137,7 @@ class UserProvisioningTest {
 
     private UserProvisioning provisioning(String... adminEmails) {
         return new UserProvisioning(users, audit,
-                new AuthProperties("keycloak", List.of(ISSUER), List.of("firm.test"), false, List.of(adminEmails), null));
+                new AuthProperties("keycloak", List.of(ISSUER), List.of("firm.test"), false, List.of(adminEmails), null, List.of()));
     }
 
     private static SignInIdentity identity(String subject, String email, String name) {
