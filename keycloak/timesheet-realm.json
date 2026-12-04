@@ -1,0 +1,7 @@
+{
+  "realm": "timesheet",
+  "enabled": true,
+  "displayName": "Timesheet (local)",
+  "sslRequired": "none",
+  "registrationAllowed": false
+}
