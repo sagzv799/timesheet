@@ -103,6 +103,74 @@ submitted week would be a back door for deleting from it.
 ## Sample data
 
 Local runs get a few people, projects and two weeks of entries from `db/seed/R__dev_seed.sql`, loaded
-only under the `local` profile (Compose turns it on). It's a Flyway *repeatable* script rather than a
+only under the `seed` profile (Compose turns it on). It's a Flyway *repeatable* script rather than a
 numbered one, so it always runs after the real migrations and never blocks a future `V3`. Every insert
 skips existing rows, so it's safe to run twice. Tests and AWS don't have `db/seed` on Flyway's path.
+
+## Sign-in
+
+- **OpenID Connect, run entirely by the backend.** Spring does the exchange with the provider and gives
+  the browser a session cookie it can't read from JavaScript. No tokens in the browser, no token
+  storage to get wrong. The app and the page share one origin, so the cookie just works.
+- **Google Workspace in AWS, Keycloak locally.** Keycloak runs in Compose with ready-made test users, so
+  the one-command run needs no real accounts. The frontend only ever links to `/login`, which sends
+  people to whichever provider the environment uses.
+- **Who gets in is one plain-Java class, `SignInPolicy`:** a trusted issuer (exact match), a verified
+  email, a company email domain (exact match, no subdomains). For Google it also requires the `hd`
+  claim: anyone can make a personal Google account with a company address as its email, and Google
+  marks that email verified; only `hd` proves the company's Workspace manages the account.
+- **PKCE on every sign-in**, even with a client secret, plus Spring's `state` and `nonce`.
+- **Refusals come back as a short code** (`/?signin_error=domain_not_allowed`). Only our own codes pass
+  through; provider error text never reaches the URL.
+- **Locally, Keycloak's endpoints are listed one by one** instead of using `issuer-uri`: the browser
+  reaches Keycloak at `localhost:8081`, the app container at `keycloak:8080`, and `issuer-uri` would
+  look everything up at the browser's address. Keycloak's public address is pinned so tokens name the
+  same issuer either way, and `SignInPolicy` still checks it.
+- **Profiles:** `local` is local sign-in (also used by tests), `seed` is the sample data, `aws` will be
+  Google. Compose runs `local,seed`.
+
+## Accounts
+
+- **Created at first sign-in**, so there's no separate invite step: if the company's Workspace says
+  you're staff, you can log time. Audited with no actor (the system did it).
+- **Matched by issuer + subject, never by email alone.** If an email already belongs to a different
+  identity, the sign-in is refused (`account_conflict`) and an admin sorts it out. Linking by email
+  would hand an account to whoever controls that address at another provider.
+- **First admins come from config** (`app.auth.admin-emails`). Promote only: taking an email off the
+  list doesn't demote anyone, because admins can also be appointed in the app.
+- **Deactivated users are refused at sign-in.**
+- **The session carries our user id and role** (`AppUser`), so API code doesn't look the user up on
+  every request. A role change takes effect at the next sign-in; deactivating someone will also end
+  their sessions (Phase 6).
+
+## Sessions, CSRF and logout
+
+- **Sessions live in Postgres** (Spring Session JDBC), so a deploy or a second container doesn't log
+  anyone out. Cookie `TIMESHEET_SESSION`: `HttpOnly`, `SameSite=Lax`, `Secure` in AWS. Lax rather than
+  Strict because the redirect back from the sign-in provider has to carry it.
+- **8-hour idle timeout.** A timesheet tab stays open all day and a running timer shouldn't sign you
+  out; the cost is a longer window for an unattended, unlocked machine.
+- **No saved requests.** Spring would otherwise create a session row for every signed-out API call so
+  it could replay it after sign-in. Sign-in always lands on `/`, so there's nothing to replay.
+- **CSRF for a single-page app:** Spring writes a token to the `XSRF-TOKEN` cookie (readable by the
+  page) on every response, and every POST/PUT/PATCH/DELETE must echo it in `X-XSRF-TOKEN`. Another site
+  can make the browser send our cookies but can't read them, so it can't forge the header. Logout is
+  a POST and needs the token too, so a hidden form elsewhere can't log you out.
+- **Logout** ends our session and answers `{"redirectUrl": ...}` instead of redirecting, because the
+  page calls it with `fetch`, which can't follow a redirect to another origin. Locally that URL is
+  Keycloak's logout page, so its session ends too; otherwise the next `/login` would silently sign the
+  same person back in. Google has no such page, so in AWS logout ends only our session.
+
+## Roles and API errors
+
+- **Two roles, checked by URL:** everything under `/api` needs `MEMBER` (everyone signed in has it);
+  `/api/admin/**` and actuator endpoints other than health/info need `ADMIN`. A rule by path is easy
+  to see in one place and hard to forget on a new endpoint. Finer checks (whose entry is this?) live in
+  `EditPolicy`, not in annotations.
+- **Errors are `application/problem+json`** (RFC 9457) with a `code` the frontend branches on:
+  `signed_out` (401: go to `/login`), `csrf` (403: reload the page), `forbidden` (403). Phase 4 uses the
+  same shape for validation and business-rule errors.
+- **`/api/me` answers from the session**, no database read: who you are, your role, your id.
+- **Sessions outlive deploys**, so the session principal (`AppUser`) is stored serialized in Postgres.
+  Changes to it must stay serialization-compatible (adding a field is fine; renaming or removing isn't),
+  or every open session breaks on the next deploy.

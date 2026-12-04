@@ -1,34 +1,114 @@
 import { useEffect, useState } from 'react'
+import { clearAuthParams } from './auth/navigation'
+import { fetchMe, signIn, signInErrorMessage, signOut, type Me } from './auth/session'
+import './App.css'
 
-type BackendStatus = 'checking' | 'up' | 'down'
+type Notice = { tone: 'error' | 'info'; text: string }
 
-// Phase 0 placeholder: proves the page and the backend are wired together.
-// Replaced by the week view in Phase 5.
+type State =
+  | { kind: 'loading' }
+  | { kind: 'signedIn'; me: Me }
+  | { kind: 'signedOut'; notice?: Notice }
+  | { kind: 'unavailable' }
+
+/**
+ * Works out who's signed in, then shows the app or the way in.
+ *
+ * A plain visit while signed out goes straight to sign-in (with single sign-on that's usually no
+ * clicks at all). But right after a refused sign-in or a sign-out it stops and explains instead:
+ * redirecting a refused person would just bounce them through the provider and back, forever.
+ */
 export default function App() {
-  const [status, setStatus] = useState<BackendStatus>('checking')
+  const [state, setState] = useState<State>({ kind: 'loading' })
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const signinError = params.get('signin_error')
+    const justSignedOut = params.has('signed_out')
+    clearAuthParams()
+
     let cancelled = false
-    fetch('/actuator/health')
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
-      .then((body: { status?: string }) => {
-        if (!cancelled) setStatus(body.status === 'UP' ? 'up' : 'down')
+    fetchMe()
+      .then((me) => {
+        if (cancelled) return
+        if (me) {
+          setState({ kind: 'signedIn', me })
+        } else if (signinError) {
+          setState({ kind: 'signedOut', notice: { tone: 'error', text: signInErrorMessage(signinError) } })
+        } else if (justSignedOut) {
+          setState({ kind: 'signedOut', notice: { tone: 'info', text: "You've signed out." } })
+        } else {
+          signIn()
+        }
       })
       .catch(() => {
-        if (!cancelled) setStatus('down')
+        if (!cancelled) setState({ kind: 'unavailable' })
       })
     return () => {
       cancelled = true
     }
   }, [])
 
+  switch (state.kind) {
+    case 'loading':
+      return <p className="centered" role="status">Loading…</p>
+    case 'unavailable':
+      return (
+        <main className="centered">
+          <h1>Timesheet</h1>
+          <p role="alert">Can't reach the server right now. Try again in a moment.</p>
+          <button type="button" onClick={() => window.location.reload()}>Retry</button>
+        </main>
+      )
+    case 'signedOut':
+      return <SignedOut notice={state.notice} />
+    case 'signedIn':
+      return <SignedIn me={state.me} />
+  }
+}
+
+function SignedOut({ notice }: { notice?: Notice }) {
   return (
-    <main>
+    <main className="centered">
       <h1>Timesheet</h1>
-      <p role="status">
-        Backend:{' '}
-        {status === 'checking' ? 'checking…' : status === 'up' ? 'up' : 'unreachable'}
-      </p>
+      {notice && (
+        <p role={notice.tone === 'error' ? 'alert' : 'status'} className={`notice notice-${notice.tone}`}>
+          {notice.text}
+        </p>
+      )}
+      <button type="button" className="primary" onClick={signIn} autoFocus>
+        Sign in
+      </button>
     </main>
+  )
+}
+
+function SignedIn({ me }: { me: Me }) {
+  const [signingOut, setSigningOut] = useState(false)
+
+  return (
+    <>
+      <header className="app-header">
+        <span className="app-name">Timesheet</span>
+        <span className="who">
+          <span>{me.name}</span>
+          {me.admin && <span className="badge">Admin</span>}
+          <button
+            type="button"
+            disabled={signingOut}
+            onClick={() => {
+              setSigningOut(true)
+              void signOut()
+            }}
+          >
+            {signingOut ? 'Signing out…' : 'Sign out'}
+          </button>
+        </span>
+      </header>
+      <main>
+        <h1>Hello, {me.name.split(' ')[0]}</h1>
+        <p>The week view arrives in Phase 5.</p>
+      </main>
+    </>
   )
 }

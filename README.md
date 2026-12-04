@@ -14,7 +14,17 @@ You need Docker.
 docker compose up --build
 ```
 
-Then open http://localhost:8080.
+Then open http://localhost:8080. You'll be sent to a local sign-in page (Keycloak, standing in for
+Google Workspace). The test accounts:
+
+| Username / password | Who | What happens |
+|---|---|---|
+| `alice` / `alice` | Alice Martin, member | Signs in; has two weeks of sample entries |
+| `bob` / `bob` | Bob Okafor, member | Signs in; last week not submitted yet |
+| `dana` / `dana` | Dana Reyes, admin | Signs in with the admin role |
+| `eve` / `eve` | Outside the company domain | Refused, with an explanation |
+
+`docker compose down -v` resets the database and sample data.
 
 ## Develop
 

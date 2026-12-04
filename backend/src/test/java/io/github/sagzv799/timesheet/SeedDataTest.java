@@ -16,12 +16,12 @@ import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.test.context.ActiveProfiles;
 
 /**
- * The sample data loads under the {@code local} profile, survives being run twice, and respects every
+ * The sample data loads under the {@code seed} profile, survives being run twice, and respects every
  * rule in the schema (it's loaded through the same constraints as real data, so if it loads, it's valid).
  * Runs with its own Spring context and therefore its own database.
  */
 @SpringBootTest
-@ActiveProfiles("local")
+@ActiveProfiles({"local", "seed"})
 @Import(TestcontainersConfiguration.class)
 class SeedDataTest {
 

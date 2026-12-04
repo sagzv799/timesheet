@@ -20,6 +20,17 @@ spring:
 server:
   # Behind CloudFront and the load balancer in AWS: trust X-Forwarded-* for scheme and host.
   forward-headers-strategy: framework
+  servlet:
+    session:
+      # Idle timeout. A timesheet tab stays open all day, and a running timer shouldn't log you out.
+      timeout: 8h
+      cookie:
+        name: TIMESHEET_SESSION
+        http-only: true
+        # Lax, not Strict: the redirect back from Keycloak or Google must still carry the cookie.
+        same-site: lax
+        # HTTPS-only in AWS (the aws profile turns this on); plain http://localhost locally.
+        secure: false
   error:
     include-message: never
     include-stacktrace: never

@@ -1,0 +1,5 @@
+# Sample data for local runs (docker compose turns this profile on, together with `local`).
+spring:
+  flyway:
+    # Adds the sample data in db/seed on top of the real migrations.
+    locations: classpath:db/migration,classpath:db/seed

@@ -10,13 +10,11 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import io.github.sagzv799.timesheet.TestcontainersConfiguration;
+import io.github.sagzv799.timesheet.IntegrationTest;
 import io.github.sagzv799.timesheet.entry.TimeEntry;
 import io.github.sagzv799.timesheet.entry.TimeEntryRepository;
 import io.github.sagzv799.timesheet.project.Project;
@@ -34,8 +32,7 @@ import tools.jackson.databind.json.JsonMapper;
  * back, so each one drives its own transactions with {@link TransactionTemplate} and the tables are
  * emptied afterwards.
  */
-@SpringBootTest
-@Import(TestcontainersConfiguration.class)
+@IntegrationTest
 class AuditLogTest {
 
     static final LocalDate MONDAY = LocalDate.of(2026, 12, 7);

@@ -1,0 +1,71 @@
+.centered {
+  max-width: 28rem;
+  margin: 15vh auto 0;
+  padding: 0 1.5rem;
+  text-align: center;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.app-name {
+  font-weight: 600;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.45rem;
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, #0d9488 15%, transparent);
+  color: #0d9488;
+}
+
+button {
+  font: inherit;
+  padding: 0.4rem 0.9rem;
+  border-radius: 0.375rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+button.primary {
+  background: #0d9488;
+  border-color: #0d9488;
+  color: white;
+  padding: 0.55rem 1.4rem;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.notice {
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.375rem;
+}
+
+.notice-error {
+  background: color-mix(in srgb, #dc2626 12%, transparent);
+}
+
+.notice-info {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
