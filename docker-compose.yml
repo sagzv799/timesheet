@@ -37,6 +37,8 @@ services:
   app:
     build: .
     environment:
+      # `local` loads the sample data (people, projects, two weeks of entries).
+      SPRING_PROFILES_ACTIVE: local
       DB_URL: jdbc:postgresql://postgres:5432/timesheet
       DB_USERNAME: timesheet
       DB_PASSWORD: timesheet
