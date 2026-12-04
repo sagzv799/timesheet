@@ -16,6 +16,18 @@ variable "github_repo" {
   default     = "sagzv799/timesheet"
 }
 
+variable "github_owner_id" {
+  description = "Numeric id of the repository's owner (gh api repos/OWNER/REPO --jq .owner.id)."
+  type        = number
+  default     = 22218090
+}
+
+variable "github_repo_id" {
+  description = "Numeric id of the repository (gh api repos/OWNER/REPO --jq .id)."
+  type        = number
+  default     = 1501338310
+}
+
 variable "deploy_environment" {
   description = "GitHub environment whose workflow runs may use the deploy role."
   type        = string

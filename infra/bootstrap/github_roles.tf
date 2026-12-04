@@ -8,6 +8,14 @@
 
 locals {
   github_oidc_host = "token.actions.githubusercontent.com"
+
+  # This repository's tokens use GitHub's immutable subject format, which includes the numeric owner
+  # and repository ids: repo:OWNER@OWNER_ID/NAME@REPO_ID:<context>. A repository created later under
+  # the same name (after a delete or rename) gets new ids, so it can't use these roles.
+  github_owner   = split("/", var.github_repo)[0]
+  github_name    = split("/", var.github_repo)[1]
+  subject_prefix = "repo:${local.github_owner}@${var.github_owner_id}/${local.github_name}@${var.github_repo_id}"
+
   state_bucket_arn = aws_s3_bucket.state.arn
   name_prefix      = var.project
 }
@@ -36,8 +44,8 @@ data "aws_iam_policy_document" "plan_trust" {
       test     = "StringEquals"
       variable = "${local.github_oidc_host}:sub"
       values = [
-        "repo:${var.github_repo}:pull_request",
-        "repo:${var.github_repo}:ref:refs/heads/main",
+        "${local.subject_prefix}:pull_request",
+        "${local.subject_prefix}:ref:refs/heads/main",
       ]
     }
   }
@@ -87,7 +95,7 @@ data "aws_iam_policy_document" "deploy_trust" {
     condition {
       test     = "StringEquals"
       variable = "${local.github_oidc_host}:sub"
-      values   = ["repo:${var.github_repo}:environment:${var.deploy_environment}"]
+      values   = ["${local.subject_prefix}:environment:${var.deploy_environment}"]
     }
   }
 }

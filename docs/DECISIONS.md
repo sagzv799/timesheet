@@ -189,6 +189,10 @@ skips existing rows, so it's safe to run twice. Tests and AWS don't have `db/see
   secrets, logs) is long and breaks with provider upgrades. The trade-off: a stolen deploy token could
   do a lot in this account for up to an hour, but it can't grant itself more, and only a `production`
   run can get one.
+- **The roles trust GitHub's immutable subject format** (`repo:sagzv799@<owner id>/<repo>@<repo id>:…`),
+  which this repository uses. Because it includes numeric ids, a repository created later under the
+  same name (after a delete or rename) can't use the roles. Found when the first CI run was refused:
+  CloudTrail showed the subject GitHub actually sent.
 - **Terraform state** lives in a versioned, encrypted, private S3 bucket with S3's native lock file, so
   there's no DynamoDB lock table. The bootstrap stack that creates the bucket keeps its own state
   locally; its README says how to move it into the bucket.
