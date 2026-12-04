@@ -69,9 +69,3 @@ variable "app_memory" {
   type        = number
   default     = 1024
 }
-
-variable "google_client_id" {
-  description = "OAuth client ID from Google Cloud (not secret). Set in terraform.tfvars once the client exists."
-  type        = string
-  default     = "not-set-yet"
-}

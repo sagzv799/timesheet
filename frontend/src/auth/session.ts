@@ -46,8 +46,6 @@ export function signInErrorMessage(code: string): string {
     case 'domain_not_allowed':
     case 'not_a_company_account':
       return "That account isn't part of this company. Sign in with your work account."
-    case 'not_invited':
-      return "Your account hasn't been invited yet. Ask an admin to add your email address."
     case 'email_not_verified':
       return "Your sign-in provider hasn't verified your email address yet."
     case 'email_missing':

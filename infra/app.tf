@@ -63,14 +63,14 @@ data "aws_iam_policy_document" "ecs_execution_secrets" {
     resources = [
       local.db_owner_arn,
       aws_secretsmanager_secret.app_db.arn,
-      aws_secretsmanager_secret.google_client_secret.arn,
+      aws_secretsmanager_secret.cognito_client_secret.arn,
     ]
   }
 
   statement {
     sid       = "ReadOnlyTheAppsParameters"
     actions   = ["ssm:GetParameters"]
-    resources = [aws_ssm_parameter.allowed_emails.arn, aws_ssm_parameter.admin_emails.arn]
+    resources = [aws_ssm_parameter.admin_emails.arn]
   }
 }
 
@@ -107,7 +107,9 @@ resource "aws_ecs_task_definition" "app" {
         { name = "SPRING_PROFILES_ACTIVE", value = "aws" },
         { name = "APP_VERSION", value = coalesce(var.image_tag, "none") },
         { name = "PUBLIC_URL", value = "https://${aws_cloudfront_distribution.main.domain_name}" },
-        { name = "GOOGLE_CLIENT_ID", value = var.google_client_id },
+        { name = "COGNITO_DOMAIN", value = "https://${aws_cognito_user_pool_domain.main.domain}.auth.${var.region}.amazoncognito.com" },
+        { name = "COGNITO_ISSUER", value = "https://${aws_cognito_user_pool.main.endpoint}" },
+        { name = "COGNITO_CLIENT_ID", value = aws_cognito_user_pool_client.app.id },
         { name = "DB_HOST", value = aws_db_instance.main.address },
         { name = "DB_PORT", value = tostring(aws_db_instance.main.port) },
         { name = "DB_NAME", value = aws_db_instance.main.db_name },
@@ -119,8 +121,7 @@ resource "aws_ecs_task_definition" "app" {
         { name = "DB_OWNER_USERNAME", valueFrom = "${local.db_owner_arn}:username::" },
         { name = "DB_OWNER_PASSWORD", valueFrom = "${local.db_owner_arn}:password::" },
         { name = "APP_DB_PASSWORD", valueFrom = aws_secretsmanager_secret.app_db.arn },
-        { name = "GOOGLE_CLIENT_SECRET", valueFrom = aws_secretsmanager_secret.google_client_secret.arn },
-        { name = "ALLOWED_EMAILS", valueFrom = aws_ssm_parameter.allowed_emails.arn },
+        { name = "COGNITO_CLIENT_SECRET", valueFrom = aws_secretsmanager_secret.cognito_client_secret.arn },
         { name = "ADMIN_EMAILS", valueFrom = aws_ssm_parameter.admin_emails.arn },
       ]
 
@@ -148,7 +149,7 @@ resource "aws_ecs_service" "app" {
   network_configuration {
     subnets          = aws_subnet.public[*].id
     security_groups  = [aws_security_group.app.id]
-    assign_public_ip = true # outbound to AWS APIs and Google without a NAT gateway; nothing can get in
+    assign_public_ip = true # outbound to AWS APIs and Cognito without a NAT gateway; nothing can get in
   }
 
   load_balancer {
@@ -175,5 +176,5 @@ resource "aws_ecs_service" "app" {
   # been rolled back), so a failed release fails the pipeline.
   wait_for_steady_state = local.running
 
-  depends_on = [aws_lb_listener_rule.from_cloudfront]
+  depends_on = [aws_lb_listener_rule.from_cloudfront, aws_secretsmanager_secret_version.cognito_client_secret]
 }

@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 /**
  * {@code /login} sends the browser to whichever provider this environment signs in with (Keycloak
- * locally, Google in AWS). The frontend only ever links to {@code /login}, so it never needs to know.
+ * locally, Cognito in AWS). The frontend only ever links to {@code /login}, so it never needs to know.
  */
 @Controller
 public class LoginController {

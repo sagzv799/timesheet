@@ -1,5 +1,5 @@
 # Local sign-in through the Keycloak container (docker compose turns this profile on; tests use it too).
-# In AWS the `aws` profile signs in with Google instead.
+# In AWS the `aws` profile signs in with Amazon Cognito instead.
 #
 # The browser reaches Keycloak at localhost:8081; the app, inside Docker, at keycloak:8080. So the
 # endpoints are listed one by one instead of using issuer-uri, which would look them all up at
@@ -38,9 +38,9 @@ app:
       - http://localhost:8081/realms/timesheet
     allowed-email-domains:
       - firm.test
-    # Keycloak has no "hosted domain" claim; Google does, and the aws profile requires it.
+    # Only for Google Workspace (its "hd" claim); Keycloak has no such claim.
     require-hosted-domain: false
     admin-emails:
       - dana@firm.test
-    # Logging out of the app also ends the Keycloak session.
-    end-session-uri: ${keycloak.public-url}/realms/timesheet/protocol/openid-connect/logout
+    # Logging out of the app also ends the Keycloak session (standard OpenID Connect logout).
+    end-session-uri: "${keycloak.public-url}/realms/timesheet/protocol/openid-connect/logout?id_token_hint={idToken}&post_logout_redirect_uri={home}"

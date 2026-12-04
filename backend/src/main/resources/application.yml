@@ -30,7 +30,7 @@ server:
       cookie:
         name: TIMESHEET_SESSION
         http-only: true
-        # Lax, not Strict: the redirect back from Keycloak or Google must still carry the cookie.
+        # Lax, not Strict: the redirect back from Keycloak or Cognito must still carry the cookie.
         same-site: lax
         # HTTPS-only in AWS (the aws profile turns this on); plain http://localhost locally.
         secure: false
