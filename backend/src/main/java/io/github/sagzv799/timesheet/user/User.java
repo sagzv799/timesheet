@@ -84,6 +84,14 @@ public class User {
         active = true;
     }
 
+    /** What the audit log records about a user. */
+    public record Snapshot(Long id, String email, String name, Role role, boolean active) {
+    }
+
+    public Snapshot snapshot() {
+        return new Snapshot(id, email, name, role, active);
+    }
+
     public Long getId() {
         return id;
     }

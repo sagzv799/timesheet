@@ -1,5 +1,46 @@
-# Local development only (docker compose turns this profile on).
+# Local sign-in through the Keycloak container (docker compose turns this profile on; tests use it too).
+# In AWS the `aws` profile signs in with Google instead.
+#
+# The browser reaches Keycloak at localhost:8081; the app, inside Docker, at keycloak:8080. So the
+# endpoints are listed one by one instead of using issuer-uri, which would look them all up at
+# localhost:8081 and fail from inside the app container. The token's issuer is still checked, by
+# SignInPolicy against app.auth.allowed-issuers.
+
+keycloak:
+  public-url: ${KEYCLOAK_PUBLIC_URL:http://localhost:8081}
+  internal-url: ${KEYCLOAK_INTERNAL_URL:http://localhost:8081}
+
 spring:
-  flyway:
-    # Adds the sample data in db/seed on top of the real migrations.
-    locations: classpath:db/migration,classpath:db/seed
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-id: timesheet-app
+            # Matches keycloak/timesheet-realm.json. Only valid against the local Keycloak container.
+            client-secret: local-dev-secret-not-for-production
+            client-name: Keycloak (local)
+            scope: openid,profile,email
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+        provider:
+          keycloak:
+            authorization-uri: ${keycloak.public-url}/realms/timesheet/protocol/openid-connect/auth
+            token-uri: ${keycloak.internal-url}/realms/timesheet/protocol/openid-connect/token
+            jwk-set-uri: ${keycloak.internal-url}/realms/timesheet/protocol/openid-connect/certs
+            user-info-uri: ${keycloak.internal-url}/realms/timesheet/protocol/openid-connect/userinfo
+            user-name-attribute: sub
+
+app:
+  auth:
+    registration-id: keycloak
+    allowed-issuers:
+      - http://localhost:8081/realms/timesheet
+    allowed-email-domains:
+      - firm.test
+    # Keycloak has no "hosted domain" claim; Google does, and the aws profile requires it.
+    require-hosted-domain: false
+    admin-emails:
+      - dana@firm.test
+    # Logging out of the app also ends the Keycloak session.
+    end-session-uri: ${keycloak.public-url}/realms/timesheet/protocol/openid-connect/logout

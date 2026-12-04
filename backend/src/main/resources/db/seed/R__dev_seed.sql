@@ -1,4 +1,4 @@
--- Sample data for local runs only. Loaded when the `local` profile is on (docker compose turns it on);
+-- Sample data for local runs only. Loaded when the `seed` profile is on (docker compose turns it on);
 -- never in tests or AWS, because db/seed isn't on Flyway's path there.
 --
 -- A repeatable migration: Flyway runs it after the real migrations, and again only if this file

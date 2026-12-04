@@ -11,8 +11,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,9 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
  * The database is the last line of defence: these rules hold even if a bug in the Java code tries to
  * break them. Each test runs in a transaction that is rolled back, so tests don't see each other's rows.
  */
-@SpringBootTest
+@IntegrationTest
 @Transactional
-@Import(TestcontainersConfiguration.class)
 class SchemaConstraintsTest {
 
     static final LocalDate MONDAY = LocalDate.of(2026, 12, 7);

@@ -10,8 +10,6 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,9 +40,8 @@ import jakarta.persistence.EntityManager;
  * matches the schema (Hibernate is set to {@code validate}); these check the queries and behaviour.
  * {@link #roundTrip()} flushes and clears, so reads come from the database, not Hibernate's cache.
  */
-@SpringBootTest
+@IntegrationTest
 @Transactional
-@Import(TestcontainersConfiguration.class)
 class RepositoryMappingTest {
 
     static final LocalDate MONDAY = LocalDate.of(2026, 12, 7);
