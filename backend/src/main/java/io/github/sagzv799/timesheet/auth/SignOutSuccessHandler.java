@@ -1,6 +1,7 @@
 package io.github.sagzv799.timesheet.auth;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.http.MediaType;
@@ -21,20 +22,22 @@ import tools.jackson.databind.json.JsonMapper;
  * and a redirect to the provider's logout page (another origin) can't be followed by {@code fetch};
  * the page sets {@code window.location} instead.
  *
+ * <p>The provider's logout page ({@code app.auth.end-session-uri}) is a template, because providers
+ * want different parameters:
  * <ul>
- *   <li>If the provider has a logout page ({@code app.auth.end-session-uri}, Keycloak locally), go
- *       there so its session ends too, then come back to {@code /?signed_out}. Otherwise the very next
- *       sign-in would silently log the same person back in.</li>
- *   <li>Google has no such page, so in AWS it's straight to {@code /?signed_out}.</li>
+ *   <li>Keycloak (standard OpenID Connect):
+ *       {@code .../logout?id_token_hint={idToken}&post_logout_redirect_uri={home}}</li>
+ *   <li>Cognito: {@code .../logout?client_id=...&logout_uri={home}}</li>
  * </ul>
+ * {@code {home}} is {@code <our address>/?signed_out}. With no template, logout ends our session only.
  */
 public class SignOutSuccessHandler implements LogoutSuccessHandler {
 
-    private final String endSessionUri;
+    private final String endSessionTemplate;
     private final JsonMapper json;
 
-    public SignOutSuccessHandler(String endSessionUri, JsonMapper json) {
-        this.endSessionUri = endSessionUri;
+    public SignOutSuccessHandler(String endSessionTemplate, JsonMapper json) {
+        this.endSessionTemplate = endSessionTemplate;
         this.json = json;
     }
 
@@ -42,17 +45,27 @@ public class SignOutSuccessHandler implements LogoutSuccessHandler {
     public void onLogoutSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication)
             throws IOException {
         String home = ServletUriComponentsBuilder.fromContextPath(request).path("/").query("signed_out").toUriString();
-        String target = home;
-        if (endSessionUri != null && !endSessionUri.isBlank()
-                && authentication != null && authentication.getPrincipal() instanceof OidcUser user) {
-            target = UriComponentsBuilder.fromUriString(endSessionUri)
-                    .queryParam("id_token_hint", user.getIdToken().getTokenValue())
-                    .queryParam("post_logout_redirect_uri", home)
-                    .encode()
-                    .toUriString();
-        }
         response.setStatus(HttpServletResponse.SC_OK);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        json.writeValue(response.getOutputStream(), Map.of("redirectUrl", target));
+        json.writeValue(response.getOutputStream(), Map.of("redirectUrl", target(home, authentication)));
+    }
+
+    private String target(String home, Authentication authentication) {
+        if (endSessionTemplate == null || endSessionTemplate.isBlank()) {
+            return home;
+        }
+        Map<String, String> values = new HashMap<>();
+        values.put("home", home);
+        if (endSessionTemplate.contains("{idToken}")) {
+            if (authentication == null || !(authentication.getPrincipal() instanceof OidcUser user)) {
+                return home; // already signed out here; nothing to tell the provider
+            }
+            values.put("idToken", user.getIdToken().getTokenValue());
+        } else if (authentication == null) {
+            return home;
+        }
+        // Template encoding: each value is percent-encoded whole, so an address inside a query
+        // parameter can't break out of it.
+        return UriComponentsBuilder.fromUriString(endSessionTemplate).encode().buildAndExpand(values).toUriString();
     }
 }

@@ -1,7 +1,7 @@
 # One VPC across two availability zones (RDS needs two).
 #
 #   public subnets   load balancer and the app containers. Containers get a public IP so they can
-#                    reach ECR, Secrets Manager, CloudWatch and Google without a NAT gateway (~$32 a
+#                    reach ECR, Secrets Manager, CloudWatch and Cognito without a NAT gateway (~$32 a
 #                    month saved), but their security group only lets the load balancer in.
 #   private subnets  the database. No route to or from the internet at all.
 

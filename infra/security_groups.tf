@@ -68,10 +68,10 @@ resource "aws_vpc_security_group_egress_rule" "app_to_db" {
   referenced_security_group_id = aws_security_group.db.id
 }
 
-# HTTPS out: ECR (image pulls), Secrets Manager, CloudWatch Logs, and Google's sign-in endpoints.
+# HTTPS out: ECR (image pulls), Secrets Manager, Parameter Store, CloudWatch Logs, and Cognito.
 resource "aws_vpc_security_group_egress_rule" "app_https_out" {
   security_group_id = aws_security_group.app.id
-  description       = "HTTPS to AWS APIs and Google sign-in"
+  description       = "HTTPS to AWS APIs and Cognito sign-in"
   ip_protocol       = "tcp"
   from_port         = 443
   to_port           = 443

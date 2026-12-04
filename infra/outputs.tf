@@ -46,9 +46,13 @@ output "app_url" {
   value       = "https://${aws_cloudfront_distribution.main.domain_name}"
 }
 
-output "google_redirect_uri" {
-  description = "Paste into the Google OAuth client's authorised redirect URIs."
-  value       = "https://${aws_cloudfront_distribution.main.domain_name}/login/oauth2/code/google"
+output "cognito_user_pool_id" {
+  description = "Add people with: aws cognito-idp admin-create-user --user-pool-id <this> --username <email>"
+  value       = aws_cognito_user_pool.main.id
+}
+
+output "sign_in_page" {
+  value = "https://${aws_cognito_user_pool_domain.main.domain}.auth.${var.region}.amazoncognito.com"
 }
 
 output "live_image_tag" {

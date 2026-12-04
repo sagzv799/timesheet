@@ -26,45 +26,36 @@ the app down to zero (no image tag means "nothing released yet"):
 terraform apply -var "image_tag=$(terraform output -raw live_image_tag)"
 ```
 
-## One-time setup a person has to do
+## Adding people
 
-These hold personal or secret values, so they're never in the repository or in Terraform state.
-
-### 1. Google sign-in client
-
-1. In [Google Cloud console](https://console.cloud.google.com/) → APIs & Services → **OAuth consent
-   screen**: user type *External*, app name *Timesheet*. Leave it in **Testing** and add the people
-   who should sign in as test users (Google itself then refuses anyone else, a second gate on top of
-   the app's invite list).
-2. → **Credentials** → Create credentials → **OAuth client ID** → *Web application*. Authorised
-   redirect URI: the `google_redirect_uri` output (`terraform output google_redirect_uri`).
-3. Put the **client ID** (not secret) in `infra/terraform.tfvars`:
-   ```hcl
-   google_client_id = "1234-abc.apps.googleusercontent.com"
-   ```
-4. Put the **client secret** into Secrets Manager yourself (it never goes through chat, the repo or
-   Terraform):
-   ```bash
-   aws secretsmanager put-secret-value --secret-id timesheet/google-client-secret --secret-string '<client secret>'
-   ```
-
-### 2. Who may sign in, and who's an admin
-
-Comma-separated emails, in Parameter Store. Terraform created them with a placeholder and leaves the
-value alone after that:
+Sign-in is an Amazon Cognito user pool that only admins can add people to. There's no Google Cloud
+or other outside account involved.
 
 ```bash
-aws ssm put-parameter --name /timesheet/allowed-emails --overwrite --value 'you@gmail.com,reviewer@example.com'
-aws ssm put-parameter --name /timesheet/admin-emails   --overwrite --value 'you@gmail.com'
+POOL=$(terraform -chdir=infra output -raw cognito_user_pool_id)
+aws cognito-idp admin-create-user --user-pool-id "$POOL" --username alice@example.com \
+  --user-attributes Name=email,Value=alice@example.com Name=email_verified,Value=true Name=name,Value="Alice Martin"
 ```
 
-Changes take effect when the app next starts (a release, or *Update service → Force new deployment*
-in the ECS console).
+Cognito emails them a temporary password (valid 7 days); they choose their own at first sign-in, and
+can add an authenticator app as a second factor. Removing someone: `admin-disable-user` (keeps their
+history) or `admin-delete-user`.
+
+**Admins** are a comma-separated list of emails in Parameter Store. Terraform created it with a
+placeholder and leaves the value alone after that:
+
+```bash
+aws ssm put-parameter --name /timesheet/admin-emails --overwrite --value 'you@example.com'
+```
+
+It takes effect when the app next starts (a release, or *Update service → Force new deployment* in
+the ECS console), and promotes only: taking someone off doesn't demote them.
 
 ## Cost
 
 About $57 a month while running: load balancer ~$17, public IPv4 addresses ~$11, one Fargate task
-~$14, RDS ~$14, secrets and parameters ~$1, CloudFront pennies at this traffic.
+~$14, RDS ~$14, secrets and parameters ~$1, CloudFront pennies at this traffic, Cognito free (under 10,000
+monthly users).
 
 ## Tearing it all down
 

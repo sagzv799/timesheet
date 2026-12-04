@@ -112,7 +112,7 @@ skips existing rows, so it's safe to run twice. Tests and AWS don't have `db/see
 - **OpenID Connect, run entirely by the backend.** Spring does the exchange with the provider and gives
   the browser a session cookie it can't read from JavaScript. No tokens in the browser, no token
   storage to get wrong. The app and the page share one origin, so the cookie just works.
-- **Google Workspace in AWS, Keycloak locally.** Keycloak runs in Compose with ready-made test users, so
+- **Amazon Cognito in AWS, Keycloak locally** (see "Sign-in in AWS" below). Keycloak runs in Compose with ready-made test users, so
   the one-command run needs no real accounts. The frontend only ever links to `/login`, which sends
   people to whichever provider the environment uses.
 - **Who gets in is one plain-Java class, `SignInPolicy`:** a trusted issuer (exact match), a verified
@@ -126,8 +126,8 @@ skips existing rows, so it's safe to run twice. Tests and AWS don't have `db/see
   reaches Keycloak at `localhost:8081`, the app container at `keycloak:8080`, and `issuer-uri` would
   look everything up at the browser's address. Keycloak's public address is pinned so tokens name the
   same issuer either way, and `SignInPolicy` still checks it.
-- **Profiles:** `local` is local sign-in (also used by tests), `seed` is the sample data, `aws` will be
-  Google. Compose runs `local,seed`.
+- **Profiles:** `local` is local sign-in (also used by tests), `seed` is the sample data, `aws` is
+  Cognito. Compose runs `local,seed`.
 
 ## Accounts
 
@@ -159,7 +159,7 @@ skips existing rows, so it's safe to run twice. Tests and AWS don't have `db/see
 - **Logout** ends our session and answers `{"redirectUrl": ...}` instead of redirecting, because the
   page calls it with `fetch`, which can't follow a redirect to another origin. Locally that URL is
   Keycloak's logout page, so its session ends too; otherwise the next `/login` would silently sign the
-  same person back in. Google has no such page, so in AWS logout ends only our session.
+  same person back in. In AWS it's Cognito's logout page, for the same reason.
 
 ## Roles and API errors
 
@@ -202,7 +202,7 @@ skips existing rows, so it's safe to run twice. Tests and AWS don't have `db/see
 - **One VPC, two availability zones** (RDS requires two). Public subnets hold the load balancer and the
   app containers; private subnets hold the database, with no route to or from the internet.
 - **No NAT gateway.** The containers get public IPs so they can reach ECR, Secrets Manager, CloudWatch
-  and Google directly. A NAT gateway costs about $32 a month and adds nothing here: the containers'
+  and Cognito directly. A NAT gateway costs about $32 a month and adds nothing here: the containers'
   security group only lets the load balancer in, so a public IP doesn't make them reachable.
 - **Each security group opens one door:** CloudFront to the load balancer (port 80, using AWS's
   managed list of CloudFront's addresses), the load balancer to the app (8080), the app to the
@@ -271,23 +271,25 @@ skips existing rows, so it's safe to run twice. Tests and AWS don't have `db/see
   `X-Forwarded-Host` can't steer the sign-in redirect. Redirects are relative everywhere.
 - **Not done:** AWS WAF (about $5 a month plus per-request charges), CloudFront access logs.
 
-## Sign-in in AWS: Google with an invite list
+## Sign-in in AWS: Amazon Cognito
 
-- **No Google Workspace domain is available for this deployment**, so the company-domain rule (with
-  Google's `hd` check) would let nobody in. Instead `SignInPolicy` has a second way in: an exact
-  invite list (`app.auth.allowed-emails`). Issuer and email verification are still required. Locally
-  Keycloak keeps the domain rule; a real company would use the domain rule in AWS too, and the invite
-  list only for contractors.
-- **Refusals say why**: someone not on the list is told they haven't been invited (`not_invited`),
-  not that they're outside the company.
-- **Google's own "Testing" mode is a second gate:** the OAuth consent screen stays in Testing with the
-  same people as test users, so Google refuses everyone else before the app even sees them.
-- **No personal or secret values in the repository or Terraform state.** The invite and admin lists
-  live in Parameter Store (Terraform creates them with a placeholder and ignores the value after);
-  the Google client secret lives in Secrets Manager (Terraform creates an empty secret; a person puts
-  the value in). ECS reads all of them at task start. The client ID isn't secret and is in
-  `terraform.tfvars`.
-- **Logout ends only our session**: Google has no logout page for apps to send people to.
+- **Our own Cognito user pool, not Google.** There's no Google Workspace domain to restrict sign-in
+  to, and a Google OAuth client means a second cloud account, a consent screen and a secret copied
+  between them by hand. Cognito speaks the same OpenID Connect, so the app's sign-in code didn't
+  change; everything is in one AWS account and Terraform wires the return and logout addresses up
+  from the CloudFront address. Free under 10,000 monthly users.
+- **The pool is the invite list.** Self-sign-up is off; only an admin can add someone, and Cognito
+  emails them a temporary password. So the app accepts anyone the pool vouches for with a verified
+  email (`closed-directory` in `SignInPolicy`), still checking the issuer exactly. The company-domain
+  rule, with Google Workspace's `hd` check, stays for a deployment that has Workspace.
+- **Optional second factor** (authenticator app), 12-character passwords, account recovery by email,
+  and "user not found" looks the same as "wrong password" on the sign-in page.
+- **Logout ends the Cognito session too.** Providers want different logout parameters, so the logout
+  address is a template in configuration (`{home}`, `{idToken}`); Keycloak and Cognito each have one.
+- **The client secret is in Terraform state.** Cognito generates it, so Terraform has to read it to
+  hand it to ECS through Secrets Manager. The state lives in the encrypted, private state bucket. The
+  Secrets Manager copy is write-only, so the read-only plan role never needs to read secrets.
+- **Admins** are still a Parameter Store list of emails, so nobody's email is in the repository.
 - **A test boots the whole app with the `aws` profile** (`AwsProfileStartupTest`), so a broken
   `application-aws.yml` fails the build instead of producing a container that won't start in ECS.
 
