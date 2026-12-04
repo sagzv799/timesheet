@@ -42,6 +42,14 @@ class ApplicationSmokeTest {
     }
 
     @Test
+    void sampleDataIsNotLoadedOutsideTheLocalProfile() {
+        // Same configuration as AWS: only db/migration is on Flyway's path, so the seed never runs.
+        Integer seedRuns = jdbc.queryForObject(
+                "select count(*) from flyway_schema_history where script like '%seed%'", Integer.class);
+        assertThat(seedRuns).isZero();
+    }
+
+    @Test
     void flywayCreatedTheSessionTables() {
         Integer tables = jdbc.queryForObject(
                 "select count(*) from information_schema.tables where table_name in ('spring_session', 'spring_session_attributes')",
