@@ -2,7 +2,9 @@
 # Build context is the repo root (the backend build also builds ../frontend).
 
 # ---- build ----
-FROM eclipse-temurin:21-jdk-noble AS build
+# Runs on the build machine's own architecture: the jar it produces runs anywhere, so there's no need
+# to emulate the target (ARM in AWS) for the slow part.
+FROM --platform=$BUILDPLATFORM eclipse-temurin:21-jdk-noble AS build
 # The Node binary that Maven downloads to build the frontend needs libatomic.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libatomic1 \
@@ -21,10 +23,13 @@ RUN cd backend && ./mvnw -B -q package -DskipTests \
     && cp target/timesheet-*.jar /app.jar
 
 # ---- runtime ----
+# The target platform: linux/arm64 for AWS (Graviton), whatever the local machine is for Compose.
 FROM eclipse-temurin:21-jre-noble
 RUN groupadd --system app && useradd --system --gid app --home /app app
 WORKDIR /app
 COPY --from=build /app.jar app.jar
+# Amazon's CA bundle, so the app can verify it's really talking to our RDS database (sslmode=verify-full).
+ADD --chmod=444 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /app/rds-ca.pem
 USER app
 
 EXPOSE 8080

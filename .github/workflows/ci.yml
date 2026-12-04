@@ -4,13 +4,21 @@ on:
   pull_request:
   push:
     branches: [main]
+  # The release workflow runs all of this first, so a tag can't ship untested code.
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow_ref }}-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  AWS_REGION: us-east-1
+  # Not a secret: only this repository's pull requests and main can use it (see infra/bootstrap).
+  AWS_PLAN_ROLE_ARN: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/timesheet-github-plan
+  TERRAFORM_VERSION: 1.17.2
 
 jobs:
   backend:
@@ -47,17 +55,68 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  terraform:
+    name: Terraform
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # to sign in to AWS with GitHub's token (plan only)
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+
+      - name: Format
+        run: terraform fmt -check -recursive infra
+
+      - name: Validate
+        run: |
+          for stack in infra/bootstrap infra; do
+            terraform -chdir="$stack" init -backend=false -input=false
+            terraform -chdir="$stack" validate
+          done
+
+      # Pull requests show what they'd change in AWS. Read-only role: it can't change anything.
+      - name: Sign in to AWS (read-only)
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ env.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Plan
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        working-directory: infra
+        run: |
+          terraform init -input=false -backend-config=backend.hcl
+          # Plan against the release that's live now, so the diff is only this PR's infrastructure changes.
+          live=$(terraform output -raw live_image_tag 2>/dev/null || true)
+          args=()
+          if [ -n "$live" ] && [ "$live" != "none" ]; then args+=(-var "image_tag=$live"); fi
+          terraform plan -input=false -no-color -lock=false "${args[@]}" | tee plan.txt
+          {
+            echo '### Terraform plan'
+            echo '```'
+            grep -E '^(Plan:|No changes)|will be|must be replaced' plan.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   image:
-    name: Docker image
+    name: Docker image (ARM)
     needs: [backend, frontend]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # The runtime stage is ARM, like production; only its few small steps run emulated.
+      - uses: docker/setup-qemu-action@v4
       - uses: docker/setup-buildx-action@v4
-      # Build only; pushing to ECR happens in the release workflow (Phase 3).
+      # Build only; releases push to ECR.
       - uses: docker/build-push-action@v7
         with:
           context: .
+          platforms: linux/arm64
           push: false
           tags: timesheet:ci
           cache-from: type=gha
