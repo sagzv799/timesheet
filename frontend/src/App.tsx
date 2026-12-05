@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BrowserRouter, Link, NavLink } from 'react-router'
 import AppRoutes from './AppRoutes'
+import HeaderTimer from './timer/HeaderTimer'
 import { clearAuthParams } from './auth/navigation'
 import { fetchMe, signIn, signInErrorMessage, signOut, type Me } from './auth/session'
 import './App.css'
@@ -90,6 +91,7 @@ function SignedIn({ me }: { me: Me }) {
 
   return (
     <BrowserRouter>
+      <a href="#main" className="skip-link">Skip to content</a>
       <header className="app-header">
         <span className="app-nav">
           <Link to="/" className="app-name">Timesheet</Link>
@@ -100,6 +102,7 @@ function SignedIn({ me }: { me: Me }) {
             </nav>
           )}
         </span>
+        <HeaderTimer />
         <span className="who">
           <span>{me.name}</span>
           {me.admin && <span className="badge">Admin</span>}
@@ -115,7 +118,7 @@ function SignedIn({ me }: { me: Me }) {
           </button>
         </span>
       </header>
-      <main>
+      <main id="main" tabIndex={-1}>
         <AppRoutes me={me} />
       </main>
     </BrowserRouter>

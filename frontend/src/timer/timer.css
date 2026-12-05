@@ -1,0 +1,108 @@
+.header-timer {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.timer-running {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: #dc2626;
+  animation: timer-pulse 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timer-dot {
+    animation: none;
+  }
+}
+
+@keyframes timer-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.timer-what {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timer-clock {
+  font-weight: 600;
+}
+
+.header-timer button.primary {
+  padding: 0.4rem 0.9rem;
+}
+
+.link-button {
+  border: none;
+  padding: 0.4rem 0.3rem;
+  text-decoration: underline;
+}
+
+.timer-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.timer-popover {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 20;
+  display: grid;
+  gap: 0.35rem;
+  min-width: 18rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 0.5rem;
+  background: Canvas;
+  color: CanvasText;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 15%);
+}
+
+.timer-popover label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.timer-popover select,
+.timer-popover input {
+  font: inherit;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 0.375rem;
+  background: transparent;
+  color: inherit;
+}
+
+.timer-popover .form-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.timer-logged {
+  font-size: 0.9rem;
+  color: #15803d;
+}
+
+.timer-error {
+  font-size: 0.9rem;
+  color: #b91c1c;
+}

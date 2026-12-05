@@ -4,6 +4,7 @@ import { addDays, formatDay, today } from '../dates'
 import AdminNav from './AdminNav'
 import ErrorNotice from './ErrorNotice'
 import { month } from './period'
+import { usePageTitle } from '../usePageTitle'
 import './admin.css'
 
 /**
@@ -12,6 +13,7 @@ import './admin.css'
  */
 export default function LockPage() {
   const lock = useLock()
+  usePageTitle('Close books', 'Admin')
   const set = useSetLock()
   const clear = useClearLock()
   const now = today()

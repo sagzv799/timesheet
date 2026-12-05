@@ -94,7 +94,7 @@ Step 4.5 (one error format) is done first: every other step returns errors in it
 | # | Build | Check |
 |---|---|---|
 | 7.1 | Timer API: start, stop → entry rounded up to 15 min; one per user; survives page reloads | Tests |
-| 7.2 | Timer in the header, `t` toggles it | Manual check |
+| 7.2 | Timer in the header, `s` toggles it (`t` was already "this week") | Manual check |
 | 7.3 | Polish: empty states, error messages, accessibility pass | Manual check |
 
 ## Phase 8 — README and finish

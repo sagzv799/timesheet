@@ -139,7 +139,8 @@ public class TimeEntryService {
         }
     }
 
-    private void checkProjectAndTask(long projectId, long taskId, boolean mustBeActive) {
+    /** The project exists, the task belongs to it, and (if {@code mustBeActive}) neither is archived. */
+    public void checkProjectAndTask(long projectId, long taskId, boolean mustBeActive) {
         Project project = projects.findById(projectId)
                 .orElseThrow(() -> ApiException.badRequest("invalid_task", "That project doesn't exist."));
         Task task = tasks.findById(taskId)

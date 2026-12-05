@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useChangePerson, usePeople, type Person, type PersonChange } from '../api/admin'
 import AdminNav from './AdminNav'
 import ErrorNotice from './ErrorNotice'
+import { usePageTitle } from '../usePageTitle'
 import './admin.css'
 
 /**
@@ -11,6 +12,7 @@ import './admin.css'
  */
 export default function PeoplePage({ myId }: { myId: number }) {
   const people = usePeople()
+  usePageTitle('People', 'Admin')
   const change = useChangePerson()
   const [confirming, setConfirming] = useState<{ person: Person; change: PersonChange; text: string } | null>(null)
 

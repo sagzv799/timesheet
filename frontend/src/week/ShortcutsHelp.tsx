@@ -5,6 +5,7 @@ const SHORTCUTS: [keys: string[], what: string][] = [
   [['['], 'Previous week'],
   [[']'], 'Next week'],
   [['t'], 'This week'],
+  [['s'], 'Start or stop the timer'],
   [['←', '↑', '→', '↓'], 'Move between days and rows in the grid'],
   [['Enter'], 'Open the cell'],
   [['Esc'], 'Close a panel or this list'],

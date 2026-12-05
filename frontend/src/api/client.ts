@@ -4,7 +4,8 @@
 // - Every write (POST/PUT/PATCH/DELETE) echoes the XSRF-TOKEN cookie in the X-XSRF-TOKEN header.
 //   Another site can make the browser send our cookies but can't read them, so it can't do this.
 // - Errors come back as RFC 9457 problems with a `code`; they're thrown as ApiError so screens can
-//   branch on `error.code` ('signed_out', 'csrf', 'forbidden', and later validation codes).
+//   branch on `error.code` ('signed_out', 'csrf', 'forbidden', validation codes). A request that
+//   never reached the server is an ApiError too (status 0, code 'network'), with a message for people.
 
 export class ApiError extends Error {
   readonly status: number
@@ -40,7 +41,13 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     if (token) headers.set('X-XSRF-TOKEN', token)
   }
 
-  const response = await fetch(path, { ...init, method, headers, credentials: 'same-origin' })
+  let response: Response
+  try {
+    response = await fetch(path, { ...init, method, headers, credentials: 'same-origin' })
+  } catch {
+    // Offline, DNS, a dropped connection: the browser's own message ("Failed to fetch") means nothing.
+    throw new ApiError(0, 'network', "Can't reach the server. Check your connection and try again.")
+  }
 
   if (!response.ok) {
     throw await toApiError(response)
@@ -60,6 +67,10 @@ async function toApiError(response: Response): Promise<ApiError> {
       problem.detail ?? problem.title ?? response.statusText,
     )
   } catch {
-    return new ApiError(response.status, `http_${response.status}`, response.statusText || 'Request failed')
+    // Not one of our problems: a proxy's error page, say mid-deploy. Its wording isn't for people.
+    const detail = response.status >= 500
+      ? 'The server had a problem. Try again in a moment.'
+      : response.statusText || 'Request failed'
+    return new ApiError(response.status, `http_${response.status}`, detail)
   }
 }

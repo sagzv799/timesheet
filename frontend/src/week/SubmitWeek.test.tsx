@@ -31,7 +31,10 @@ function server(initial: WeekView, refusal?: { code: string; detail: string }) {
   const submits: string[] = []
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const url = String(input)
-    if (url === '/api/projects') return new Response('[]')
+    if (url === '/api/projects') {
+      return new Response(JSON.stringify([{ id: 1, code: 'ACME', name: 'Website', client: 'Acme', billable: true,
+        archived: false, tasks: [{ id: 10, name: 'Development', archived: false }] }]))
+    }
     if (url.endsWith('/submit') && init?.method === 'POST') {
       submits.push(url)
       if (refusal) {

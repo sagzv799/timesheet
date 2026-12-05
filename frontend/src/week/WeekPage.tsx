@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
-import { useWeek } from '../api/timesheet'
+import { useProjects, useWeek } from '../api/timesheet'
 import type { IsoDate, WeekView } from '../api/types'
 import { addDays, formatDay, formatMinutes, formatWeek, today, weekStart } from '../dates'
 import EntryPanel, { type PanelTarget } from './EntryPanel'
 import QuickAdd from './QuickAdd'
 import ShortcutsHelp from './ShortcutsHelp'
 import SubmitWeek from './SubmitWeek'
+import { usePageTitle } from '../usePageTitle'
 import { useShortcuts } from './useShortcuts'
 import WeekGrid from './WeekGrid'
 import './week.css'
@@ -15,7 +16,9 @@ import './week.css'
 /** One week: where you are, how to move, the grid, and totals per project. */
 export default function WeekPage({ monday }: { monday: IsoDate }) {
   const week = useWeek(monday)
+  const projects = useProjects()
   const navigate = useNavigate()
+  usePageTitle(formatWeek(monday))
   const [panel, setPanel] = useState<PanelTarget | null>(null)
   const [help, setHelp] = useState(false)
   const quickAdd = useRef<HTMLInputElement>(null)
@@ -62,7 +65,12 @@ export default function WeekPage({ monday }: { monday: IsoDate }) {
       )}
       {week.data && (
         <>
-          {editableDays.length > 0 && (
+          {projects.data?.length === 0 && (
+            <p role="status" className="notice notice-info">
+              There are no projects to log time against yet. An admin can add them under Admin → Projects.
+            </p>
+          )}
+          {editableDays.length > 0 && (projects.data?.length ?? 1) > 0 && (
             <div className="week-actions">
               <QuickAdd week={week.data} today={todayInWeek} inputRef={quickAdd} />
               <button

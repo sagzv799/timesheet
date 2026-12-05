@@ -5,6 +5,7 @@ import { formatDay, formatMinutes, today } from '../dates'
 import AdminNav from './AdminNav'
 import ErrorNotice from './ErrorNotice'
 import { month, monthName, periodFrom, type Period } from './period'
+import { usePageTitle } from '../usePageTitle'
 import './admin.css'
 
 /**
@@ -17,13 +18,15 @@ export default function OverviewPage() {
   const period = periodFrom(params, month(now))
   const overview = useOverview(period.from, period.to)
   const choose = (p: Period) => setParams({ from: p.from, to: p.to })
+  const heading = monthName(period) ?? `${formatDay(period.from)} – ${formatDay(period.to)}`
+  usePageTitle(heading, 'Admin')
   const missing = overview.data?.people.reduce((n, p) => n + p.overdueWeeks, 0) ?? 0
 
   return (
     <section aria-labelledby="overview-title" className="admin">
       <AdminNav />
       <header className="admin-header">
-        <h1 id="overview-title">{monthName(period) ?? `${formatDay(period.from)} – ${formatDay(period.to)}`}</h1>
+        <h1 id="overview-title">{heading}</h1>
         <PeriodPicker period={period} today={now} onChange={choose} />
       </header>
       {overview.isPending && <p role="status">Loading…</p>}

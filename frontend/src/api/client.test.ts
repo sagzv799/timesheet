@@ -58,7 +58,16 @@ describe('api', () => {
 
     const error = await api('/api/me').catch((e: unknown) => e)
 
-    expect(error).toMatchObject({ status: 502, code: 'http_502' })
+    expect(error).toMatchObject({ status: 502, code: 'http_502', detail: 'The server had a problem. Try again in a moment.' })
+  })
+
+  it('explains a request that never reached the server', async () => {
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'))
+
+    const error = await api('/api/me').catch((e: unknown) => e)
+
+    expect(error).toBeInstanceOf(ApiError)
+    expect(error).toMatchObject({ status: 0, code: 'network', detail: "Can't reach the server. Check your connection and try again." })
   })
 
   it('returns nothing for 204 No Content', async () => {

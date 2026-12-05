@@ -24,6 +24,7 @@ function backend(routes: Record<string, () => Response>) {
     const route = routes[url]
     if (route) return route()
     if (url.startsWith('/api/weeks/')) return emptyWeek()
+    if (url === '/api/timer') return new Response(null, { status: 204 }) // no timer running
     throw new Error(`unexpected fetch ${url}`)
   })
 }
@@ -63,6 +64,32 @@ describe('App', () => {
     expect(await screen.findByText('Alice Martin')).toBeInTheDocument()
     expect(screen.queryByText('Admin')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
+  })
+
+  it('lets keyboard users skip the header', async () => {
+    backend({ '/api/me': json(alice) })
+    render(<App />)
+    await screen.findByText('Alice Martin')
+
+    await userEvent.tab()
+    expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveFocus()
+    expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#main')
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main')
+  })
+
+  it('names the page in the browser tab', async () => {
+    visit('/weeks/2026-12-07')
+    backend({ '/api/me': json(alice), '/api/projects': json([]) })
+    render(<App />)
+    await waitFor(() => expect(document.title).toBe('7 – 13 Dec 2026 · Timesheet'))
+  })
+
+  it('explains an empty project list instead of offering empty pickers', async () => {
+    visit('/weeks/2026-12-07')
+    backend({ '/api/me': json(alice), '/api/projects': json([]) })
+    render(<App />)
+    expect(await screen.findByText(/There are no projects to log time against yet/)).toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Quick add' })).not.toBeInTheDocument()
   })
 
   it('marks admins', async () => {

@@ -468,3 +468,35 @@ it, because the entry's version column catches that one on its own.
   but that's a convenience. The protection is the server: everything under `/api/admin` needs the
   admin role.
 
+## The timer (Phase 7)
+
+- **On the server, one per person.** A running timer is a row keyed by the person, so it survives
+  reloads, a second tab, another device and deploys. Starting a second one is refused.
+- **Stopping logs a normal entry through the same service as typing one**, so every rule applies:
+  closed books, a submitted week, 24 hours in a day, an archived project. If logging is refused, the
+  timer keeps running and nothing is lost; it can be corrected or discarded.
+- **Rounded up to 15 minutes, never to nothing**: a 3-minute call is 0:15. The Stop button shows what
+  it will log before you press it.
+- **Booked on the day it started, where the person is.** The server stores the instant; the browser
+  sends the local date it started on (checked to be within a day of the server's). A timer running
+  past midnight lands on the day the work began.
+- **A forgotten timer isn't logged as 60 hours.** Past 24 hours, stopping is refused with
+  `timer_too_long` and the screen asks how much to log instead.
+- **The clock shown allows for a wrong device clock**: the server says what time it is, and elapsed
+  time is counted from that, not from the device's clock.
+- **`s` starts or stops it** (the plan said `t`, but `t` was already "this week" and people would
+  have learned it). Like the other shortcuts it's ignored while typing or while a panel is open.
+  The start form remembers the last project and task timed, so starting is usually `s`, Enter.
+
+## Polish (Phase 7)
+
+- **Every page has its own title** ("7 – 13 Dec 2026 · Timesheet", "People · Admin · Timesheet"):
+  screen readers announce it on navigation, and tabs and history entries can be told apart.
+- **"Skip to content"** is the first Tab stop, and keyboard focus has one visible style everywhere.
+- **Errors in words people can use.** A request that never reached the server says so ("Can't reach
+  the server. Check your connection…") instead of the browser's "Failed to fetch"; a proxy's error
+  page during a deploy becomes "The server had a problem. Try again in a moment." Those two kinds are
+  retried automatically; a refusal from our own rules (4xx) isn't.
+- **Empty states that say what to do**: no projects yet tells members an admin adds them (instead of
+  empty pickers), and the projects screen says to create the first one.
+

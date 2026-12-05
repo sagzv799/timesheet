@@ -8,12 +8,14 @@ import WeekGrid from '../week/WeekGrid'
 import '../week/week.css'
 import AdminNav from './AdminNav'
 import ErrorNotice from './ErrorNotice'
+import { usePageTitle } from '../usePageTitle'
 import './admin.css'
 
 /** Someone else's week, read-only. A submitted week can be reopened, with a reason, so they can fix it. */
 export default function PersonWeekPage({ userId, monday }: { userId: number; monday: IsoDate }) {
   const week = useWeek(monday, userId)
   const base = `/admin/people/${userId}/weeks`
+  usePageTitle(week.data?.person.name, formatWeek(monday), 'Admin')
   return (
     <section aria-labelledby="person-week-title" className="admin week">
       <AdminNav />

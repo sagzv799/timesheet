@@ -46,7 +46,7 @@ public final class EntryViews {
     public record EntryView(long id, long userId, long projectId, long taskId, LocalDate date, int minutes,
             BigDecimal hours, String note, long version) {
 
-        static EntryView of(TimeEntry e) {
+        public static EntryView of(TimeEntry e) {
             return new EntryView(e.getId(), e.getUserId(), e.getProjectId(), e.getTaskId(), e.getWorkDate(),
                     e.getMinutes(), Durations.toHours(e.getMinutes()), e.getNote(), e.getVersion());
         }

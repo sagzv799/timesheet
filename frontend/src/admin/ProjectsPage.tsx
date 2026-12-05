@@ -6,6 +6,7 @@ import {
 import type { ProjectView, TaskView } from '../api/types'
 import AdminNav from './AdminNav'
 import ErrorNotice from './ErrorNotice'
+import { usePageTitle } from '../usePageTitle'
 import './admin.css'
 
 /**
@@ -14,6 +15,7 @@ import './admin.css'
  */
 export default function ProjectsPage() {
   const projects = useAllProjects()
+  usePageTitle('Projects', 'Admin')
   const [showArchived, setShowArchived] = useState(false)
   const shown = projects.data?.filter((p) => showArchived || !p.archived) ?? []
   const archivedCount = projects.data?.filter((p) => p.archived).length ?? 0
@@ -33,6 +35,9 @@ export default function ProjectsPage() {
       <NewProject />
       {projects.isPending && <p role="status">Loading…</p>}
       <ErrorNotice error={projects.error} fallback="Couldn't load projects." />
+      {projects.data?.length === 0 && (
+        <p className="muted">No projects yet. Create the first one, then add its tasks: people log time against a project and task.</p>
+      )}
       {shown.map((p) => <ProjectCard key={p.id} project={p} />)}
     </section>
   )

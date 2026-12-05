@@ -9,9 +9,9 @@ function onError(error: unknown) {
   }
 }
 
-/** Our mistakes (4xx) won't fix themselves on a retry; a flaky network or a deploy (5xx) might. */
+/** Our mistakes (4xx) won't fix themselves on a retry; a flaky network (status 0) or a deploy (5xx) might. */
 function shouldRetry(failureCount: number, error: unknown) {
-  if (error instanceof ApiError && error.status < 500) return false
+  if (error instanceof ApiError && error.status >= 400 && error.status < 500) return false
   return failureCount < 2
 }
 
