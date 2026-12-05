@@ -431,3 +431,8 @@ it, because the entry's version column catches that one on its own.
 - **The grid is one tab stop ("roving focus")**: arrows move between rows and open days (closed days
   are skipped), Home/End jump along the row, Enter opens the cell. Tab gets past the grid in one press
   instead of fifty. Closing the panel puts focus back on whatever opened it, so you keep your place.
+- **Submitting asks first, and says what you're handing in**: the total, and any Monday-to-Friday day
+  you can still change that has nothing logged (the usual mistake), or "nothing is logged" for an
+  empty week. It's an inline confirmation with focus on Submit, not a browser pop-up. After it, the
+  server's answer replaces the week, so every way to add time disappears on its own. A refusal (say,
+  submitted in another tab) reloads the week and keeps the server's message on screen.

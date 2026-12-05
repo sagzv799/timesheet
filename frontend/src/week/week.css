@@ -411,3 +411,28 @@ kbd {
 .shortcuts-help dd {
   margin: 0;
 }
+
+/* ---- submit ---- */
+
+.submit-week {
+  display: grid;
+  justify-items: end;
+  gap: 0.5rem;
+}
+
+.submit-confirm {
+  width: min(26rem, 100%);
+  padding: 0.9rem 1rem;
+  border: 1px solid color-mix(in srgb, #0d9488 40%, transparent);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, #0d9488 6%, transparent);
+}
+
+.submit-confirm p {
+  margin: 0 0 0.5rem;
+}
+
+.submit-confirm .warning {
+  color: #b45309;
+  font-weight: 600;
+}

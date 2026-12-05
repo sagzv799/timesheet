@@ -65,11 +65,15 @@ export function useDeleteEntry() {
   })
 }
 
-/** Submits your week. The server answers with the week, now read-only, so it goes straight into the cache. */
+/**
+ * Submits your week. The server answers with the week, now read-only, so it goes straight into the
+ * cache. If it refuses (say, already submitted in another tab), refetch: our copy is out of date.
+ */
 export function useSubmitWeek() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (weekStart: IsoDate) => api<WeekView>(`/api/weeks/${weekStart}/submit`, { method: 'POST' }),
     onSuccess: (week) => client.setQueryData(queryKeys.week(week.weekStart), week),
+    onError: () => client.invalidateQueries({ queryKey: queryKeys.weeks }),
   })
 }

@@ -7,6 +7,7 @@ import { addDays, formatDay, formatMinutes, formatWeek, today, weekStart } from 
 import EntryPanel, { type PanelTarget } from './EntryPanel'
 import QuickAdd from './QuickAdd'
 import ShortcutsHelp from './ShortcutsHelp'
+import SubmitWeek from './SubmitWeek'
 import { useShortcuts } from './useShortcuts'
 import WeekGrid from './WeekGrid'
 import './week.css'
@@ -74,6 +75,7 @@ export default function WeekPage({ monday }: { monday: IsoDate }) {
             </div>
           )}
           <WeekGrid week={week.data} today={todayInWeek} onOpen={open} />
+          <SubmitWeek week={week.data} />
           <ProjectTotals week={week.data} />
           {panel && <EntryPanel key={JSON.stringify(panel)} week={week.data} target={panel} onClose={close} />}
           <p className="muted shortcut-hint">Press <kbd>?</kbd> for keyboard shortcuts.</p>
