@@ -314,3 +314,81 @@ skips existing rows, so it's safe to run twice. Tests and AWS don't have `db/see
   in the organisation that hosted it. Until someone with admin adds them, anyone with write access could
   push a workflow that deploys. The deploy role still can't do anything outside this project's
   resources and roles.
+
+## API errors (Phase 4)
+
+- **One shape for every error**: an RFC 9457 problem document (`application/problem+json`) with a
+  stable `code` for the frontend and a `detail` written for a person. Validation adds
+  `errors: [{field, message}]`. The security layer's 401/403 already used it; now everything does.
+- **Business rules have their own codes** (`week_submitted`, `period_locked`, ...) on a 409, because the
+  request was fine and the state of the data is what says no. A stale edit is `stale` (409).
+- **Someone else's entry is a 404, not a 403.** Members can't see each other's time, so the API doesn't
+  confirm that an entry they can't see exists.
+- **Nothing internal reaches the browser.** Database errors become a generic `conflict` and unexpected
+  exceptions a generic `internal` (500); the real cause, with SQL or stack trace, goes to the log.
+
+## Projects and tasks
+
+- **Everyone reads, admins change.** `GET /api/projects` is the entry picker: active projects with
+  their active tasks, in two queries however many projects there are. Changes live under
+  `/api/admin`, so the route rule alone keeps members out.
+- **A project's code is fixed once created.** It's what people type in quick entry and what appears in
+  exports; renaming it would make old exports and muscle memory wrong. Name, client and billable can
+  change. Codes are upper-cased for you and checked against the same rule as the database.
+- **Task names are unique per project ignoring case**, so "Development" and "development" can't both
+  exist.
+- **Archive, never delete**, for both. A no-op (archiving something already archived) writes no audit
+  row, so the history only shows real changes.
+
+## Logging time
+
+- **Durations travel as text** (`"1.5"`, `"1:30"`, `"90m"`) and are read on the server, so rounding has
+  exactly one implementation (`Durations`, tested in Phase 1). Responses carry `minutes` to compute with
+  and `hours` to display.
+- **Every edit and delete names the version it was based on.** A stale copy gets 409 `stale` instead of
+  overwriting someone else's change, whether that change was a second or an hour ago. (JPA's own
+  version check only catches the overlapping-transaction case; this catches the human one.)
+- **One person's changes happen one at a time.** Each write locks the owner's user row first
+  (`SELECT ... FOR UPDATE`), so two entries saved at once can't together push a day past 24 hours, and
+  (step 4.4) an edit can't slip into a week while it's being submitted. Different people never wait
+  for each other.
+- **Archived projects and tasks:** no new time on them, and no moving an entry onto one; but an entry
+  already there can still be corrected, so archiving doesn't freeze last week's typos.
+- **A day holds at most 24 hours** across all of a person's entries.
+- **Admins can change or delete anyone's entries, but not create time for someone else.** Fixing a
+  mistake is the need; logging on someone's behalf invites "who actually worked this?" questions. They
+  follow the same lock and submitted-week rules as everyone else, and are the audited actor.
+
+## The week view
+
+- **One call per screen.** `GET /api/weeks/{monday}` returns the week's status, the lock date, seven
+  days with totals, a grid row per project and task, totals per project, and the entries with names
+  attached: six small queries however many entries there are.
+- **The server says which days the viewer can change** (`days[].editable`, from the same `EditPolicy`
+  the writes use), so the screen greys out closed days without re-implementing the rules, and can never
+  disagree with what a save would do.
+- **Weeks are addressed by their Monday**; any other date is a 400 that names the right Monday.
+- **Admins read anyone's week** with `?userId=`; for a member, someone else's week is "not found".
+
+## Submitting and reopening
+
+- **Submitting is the owner's own act.** Nobody, admins included, submits a week for someone else:
+  a submitted week means "this is my time".
+- **An empty week can be submitted.** A holiday week is a real answer, and refusing it would leave
+  people unable to close it.
+- **Reopening is admin-only and needs a reason**, recorded in the audit log next to who did it. The
+  `timesheets` row keeps who reopened it and when; the reason lives only in the audit log.
+- **Pointless reopens are refused:** a week that isn't submitted, or one entirely inside the closed
+  period (it would unlock nothing). A partly closed week can be reopened; only its open days become
+  editable.
+- **Submit and reopen take the same per-person lock as entry writes**, so an edit can't land halfway
+  through either.
+
+## Concurrency, tested
+
+`ConcurrencyTest` fires two requests for the same person at the same instant on two threads, with real
+commits, 20 times per scenario: two entries that together would pass 24 hours (exactly one lands), two
+edits of the same version (one wins, one is `stale`), and a save racing a submit (time never lands in
+a week after it was submitted). With the per-person lock taken out, 39 of the 60 runs fail: the day
+reached 28 hours, and entries landed in submitted weeks. The same-version case still passes without
+it, because the entry's version column catches that one on its own.

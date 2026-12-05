@@ -63,6 +63,14 @@ public class Task {
         return archivedAt != null;
     }
 
+    /** What the audit log records about a task. */
+    public record Snapshot(Long id, Long projectId, String name, Instant archivedAt) {
+    }
+
+    public Snapshot snapshot() {
+        return new Snapshot(id, projectId, name, archivedAt);
+    }
+
     public Long getId() {
         return id;
     }

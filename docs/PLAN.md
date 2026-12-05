@@ -1,6 +1,6 @@
 # Build plan
 
-Timesheet app: Spring Boot (Maven) + React/Vite, Postgres, Google sign-in (Keycloak locally),
+Timesheet app: Spring Boot (Maven) + React/Vite, Postgres, Amazon Cognito sign-in in AWS (Keycloak locally),
 deployed to AWS with Terraform and GitHub Actions.
 
 Each step lists **what we build** and **how we check it**. At the end of every phase we stop,
@@ -35,7 +35,7 @@ review, and decide whether to commit.
 | # | Build | Check |
 |---|---|---|
 | 2.1 | Keycloak realm file: `timesheet` realm, app client, users `alice`, `bob` (members), `admin` | Can sign in to Keycloak locally |
-| 2.2 | Spring Security `oauth2Login`, provider chosen by profile (Keycloak local, Google in AWS); only the company email domain is let in | Sign-in round trip in the browser |
+| 2.2 | Spring Security `oauth2Login`, provider chosen by profile (Keycloak local, Cognito in AWS); only the company email domain is let in | Sign-in round trip in the browser |
 | 2.3 | User created on first sign-in, matched by issuer + subject; first admins come from an email list in config; deactivated users blocked | Integration tests |
 | 2.4 | Sessions in Postgres (Spring Session JDBC), secure cookie flags, CSRF token for the SPA, logout | Tests: API returns 401 JSON (not a redirect) when signed out; POST without CSRF token is rejected |
 | 2.5 | `GET /api/me`; member vs admin route rules | MockMvc tests with `oidcLogin()` |
@@ -50,11 +50,13 @@ review, and decide whether to commit.
 | 3.3 | Database: RDS Postgres (smallest size), private, encrypted, 7-day backups, password managed in Secrets Manager | `terraform plan` |
 | 3.4 | App: ECR repo with old-image cleanup, ECS cluster, task definition with secrets, service with automatic rollback, load balancer checking `/actuator/health`, CloudWatch logs | `terraform plan` |
 | 3.5 | CloudFront in front of the load balancer (no caching for `/api`, passes cookies; load balancer only accepts CloudFront traffic) | HTTPS URL reachable after apply |
-| 3.6 | Google sign-in credentials: **you create them** in Google Cloud; secret stored in Secrets Manager; redirect URI set to the CloudFront URL | Settings reviewed |
+| 3.6 | Sign-in in AWS: a Cognito user pool (self-sign-up off), hosted sign-in page and app client, wired to the CloudFront URL; first user added. *Changed from Google: no Workspace domain, and Cognito keeps it all in one AWS account* | App boots with the `aws` profile in a test |
 | 3.7 | `ci.yml` adds Terraform fmt/validate/plan; `release.yml` on tag `v*`: build and push image, `terraform apply` with the image tag, wait for ECS to settle, call the health check | Workflows reviewed |
-| 3.8 | First release `v0.1.0` (**you cut the tag**) | Sign in with Google on the CloudFront URL |
+| 3.8 | First release `v0.1.0` | Live; smoke test passed; migrations ran on RDS |
 
 ## Phase 4 — Core API
+
+Step 4.5 (one error format) is done first: every other step returns errors in it.
 
 | # | Build | Check |
 |---|---|---|
@@ -63,7 +65,7 @@ review, and decide whether to commit.
 | 4.3 | `GET /api/weeks/{monday}`: entries, totals per day and per project, status | Totals tests |
 | 4.4 | Submit own week; admin reopen with a reason; both audited | Tests incl. submitting twice, reopening an open week |
 | 4.5 | One error format for all API errors (`application/problem+json`) | Tests |
-| 4.6 | Optimistic locking: editing a stale entry returns 409 | Concurrency test |
+| 4.6 | Optimistic locking: editing a stale entry returns 409 (built in 4.2); concurrent writes per person serialised | Concurrency test, also run with the lock removed to prove it fails |
 
 ## Phase 5 — Week view screens
 

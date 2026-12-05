@@ -74,6 +74,14 @@ public class Project {
         return archivedAt != null;
     }
 
+    /** What the audit log records about a project. */
+    public record Snapshot(Long id, String code, String name, String client, boolean billable, Instant archivedAt) {
+    }
+
+    public Snapshot snapshot() {
+        return new Snapshot(id, code, name, client, billable, archivedAt);
+    }
+
     public Long getId() {
         return id;
     }
