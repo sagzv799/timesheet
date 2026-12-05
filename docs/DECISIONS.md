@@ -392,3 +392,19 @@ edits of the same version (one wins, one is `stale`), and a save racing a submit
 a week after it was submitted). With the per-person lock taken out, 39 of the 60 runs fail: the day
 reached 28 hours, and entries landed in submitted weeks. The same-version case still passes without
 it, because the entry's version column catches that one on its own.
+
+## The frontend (Phase 5)
+
+- **TanStack Query for all server data.** Screens never call `fetch` themselves; hooks do, and every
+  change says which cached weeks it makes stale, so the screen redraws from the server's answer instead
+  of patching its own copy. A failed edit refetches too (a `stale` error means our copy is old). An
+  expired session sends you to sign in; client errors aren't retried.
+- **Dates are `YYYY-MM-DD` strings, never time-zone-bound `Date`s.** `new Date("2026-12-07")` is
+  midnight UTC, which is Sunday evening in New York: one wrong zone and the week shifts by a day.
+  Arithmetic is done in whole days; "today" is the local date. The tests reuse the backend's
+  `WeekMath` cases so both sides agree.
+- **The week is in the address** (`/weeks/2026-12-07`): bookmarkable, and Back works. A non-Monday is
+  corrected to its Monday by replacing the history entry, so Back doesn't bounce through it.
+- **The grid is a real table**, so screen readers announce row and column headers and it pastes into
+  a spreadsheet. Empty cells are blank, so the time that was logged stands out. Days you can't change
+  are shaded, with the reason on hover, taken from the server's `editable` flag.

@@ -1,0 +1,156 @@
+.week {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.week-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.week-header h1 {
+  margin: 0 0 0.35rem;
+  font-size: 1.5rem;
+}
+
+.week-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.week-nav {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.week-nav a {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 0.375rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.week-nav a:hover,
+.week-nav a:focus-visible {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.pill {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+}
+
+.pill-open {
+  background: color-mix(in srgb, #16a34a 15%, transparent);
+  color: #15803d;
+}
+
+.pill-submitted {
+  background: color-mix(in srgb, #0d9488 15%, transparent);
+  color: #0f766e;
+}
+
+.muted {
+  opacity: 0.7;
+  font-size: 0.9rem;
+}
+
+.code {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- the grid ---- */
+
+.week-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.week-grid th,
+.week-grid td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.week-grid .row-head {
+  text-align: left;
+  font-weight: normal;
+  white-space: normal;
+}
+
+.week-grid thead th {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.week-grid tfoot th,
+.week-grid tfoot td,
+.week-grid .total {
+  font-weight: 600;
+}
+
+.week-grid tfoot td,
+.week-grid tfoot th {
+  border-top: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-bottom: none;
+}
+
+.week-grid .today {
+  background: color-mix(in srgb, #0d9488 7%, transparent);
+}
+
+/* Days the viewer can't change: shaded, so it's obvious before anyone tries. */
+.week-grid .closed {
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 6px,
+    color-mix(in srgb, currentColor 6%, transparent) 6px 12px
+  );
+  color: color-mix(in srgb, currentColor 65%, transparent);
+}
+
+.week-grid .empty {
+  text-align: center;
+  padding: 2rem;
+  opacity: 0.7;
+}
+
+/* ---- totals by project ---- */
+
+.project-totals h2 {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+
+.project-totals ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 28rem;
+}
+
+.project-totals li {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.project-totals .hours {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}

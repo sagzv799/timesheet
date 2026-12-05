@@ -1,7 +1,10 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { render as rtlRender, screen, waitFor } from '@testing-library/react'
+import type { ReactElement } from 'react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { createQueryClient } from './api/queryClient'
 import { goTo } from './auth/navigation'
 
 vi.mock('./auth/navigation', () => ({
@@ -14,14 +17,28 @@ const dana = { id: 3, name: 'Dana Reyes', email: 'dana@firm.test', role: 'ADMIN'
 
 const signedOut = { status: 401, code: 'signed_out', detail: 'Please sign in to continue.' }
 
-/** Answers fetch by URL, like the backend would. */
+/** Answers fetch by URL, like the backend would. Any week is an empty one. */
 function backend(routes: Record<string, () => Response>) {
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     const url = typeof input === 'string' ? input : (input as Request).url
     const route = routes[url]
-    if (!route) throw new Error(`unexpected fetch ${url}`)
-    return route()
+    if (route) return route()
+    if (url.startsWith('/api/weeks/')) return emptyWeek()
+    throw new Error(`unexpected fetch ${url}`)
   })
+}
+
+function emptyWeek() {
+  return new Response(JSON.stringify({
+    weekStart: '2026-12-07', weekEnd: '2026-12-13', person: { id: 1, name: 'Alice' }, status: 'OPEN',
+    submittedAt: null, reopenedAt: null, lockedThrough: null, days: [], rows: [], projects: [],
+    totalMinutes: 0, totalHours: 0, entries: [],
+  }))
+}
+
+/** The app as main.tsx mounts it. */
+function render(ui: ReactElement) {
+  return rtlRender(<QueryClientProvider client={createQueryClient()}>{ui}</QueryClientProvider>)
 }
 
 const json = (body: unknown, status = 200) => () => new Response(JSON.stringify(body), { status })
