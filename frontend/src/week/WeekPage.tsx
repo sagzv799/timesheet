@@ -1,14 +1,20 @@
+import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError } from '../api/client'
 import { useWeek } from '../api/timesheet'
 import type { IsoDate, WeekView } from '../api/types'
 import { addDays, formatDay, formatMinutes, formatWeek, today, weekStart } from '../dates'
+import EntryPanel, { type PanelTarget } from './EntryPanel'
 import WeekGrid from './WeekGrid'
 import './week.css'
 
 /** One week: where you are, how to move, the grid, and totals per project. */
 export default function WeekPage({ monday }: { monday: IsoDate }) {
   const week = useWeek(monday)
+  const [panel, setPanel] = useState<PanelTarget | null>(null)
+  const close = useCallback(() => setPanel(null), [])
+  const editableDays = week.data?.days.filter((d) => d.editable).map((d) => d.date) ?? []
+  const todayInWeek = today()
 
   return (
     <section aria-labelledby="week-title" className="week">
@@ -22,8 +28,20 @@ export default function WeekPage({ monday }: { monday: IsoDate }) {
       )}
       {week.data && (
         <>
-          <WeekGrid week={week.data} today={today()} />
+          {editableDays.length > 0 && (
+            <div className="week-actions">
+              <button
+                type="button"
+                className="primary"
+                onClick={() => setPanel({ date: editableDays.includes(todayInWeek) ? todayInWeek : editableDays[0] })}
+              >
+                Add time
+              </button>
+            </div>
+          )}
+          <WeekGrid week={week.data} today={todayInWeek} onOpen={setPanel} />
           <ProjectTotals week={week.data} />
+          {panel && <EntryPanel key={JSON.stringify(panel)} week={week.data} target={panel} onClose={close} />}
         </>
       )}
     </section>

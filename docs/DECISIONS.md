@@ -408,3 +408,11 @@ it, because the entry's version column catches that one on its own.
 - **The grid is a real table**, so screen readers announce row and column headers and it pastes into
   a spreadsheet. Empty cells are blank, so the time that was logged stands out. Days you can't change
   are shaded, with the reason on hover, taken from the server's `editable` flag.
+- **Editing happens in a side panel opened from the grid.** Cells on days you can change are buttons
+  (so keyboard and screen-reader users reach them); closed days are plain text. The panel lists the
+  cell's entries (a cell can hold several) with edit and delete, and a form already filled in with
+  that project, task and day. Delete asks once more inline rather than with a browser pop-up.
+- **The form offers only what the server would accept:** active projects and tasks, and only days you
+  can change. An entry on a project archived since keeps it in the list, marked "(archived)", so it
+  can still be corrected. Durations go to the server as typed; its refusals appear in the panel in
+  its own words, and a `stale` refusal shows the newer copy, already refetched.

@@ -1,12 +1,18 @@
-import type { IsoDate, WeekDay, WeekView } from '../api/types'
+import type { IsoDate, WeekDay, WeekRow, WeekView } from '../api/types'
 import { formatDay, formatMinutes } from '../dates'
+import type { PanelTarget } from './EntryPanel'
 
 /**
  * The week as a timesheet: a row per project and task, a column per day, totals on the right and
  * along the bottom. A real <table>, so screen readers announce row and column headers and it copies
  * cleanly into a spreadsheet. Empty cells stay blank so the time that *was* logged stands out.
  */
-export default function WeekGrid({ week, today }: { week: WeekView; today: IsoDate }) {
+export default function WeekGrid({ week, today, onOpen }: {
+  week: WeekView
+  today: IsoDate
+  /** Opens a cell. Only cells on days the viewer can change are buttons. */
+  onOpen?: (target: PanelTarget) => void
+}) {
   return (
     <table className="week-grid">
       <caption className="visually-hidden">Hours for the week of {formatDay(week.weekStart)}</caption>
@@ -34,7 +40,7 @@ export default function WeekGrid({ week, today }: { week: WeekView; today: IsoDa
               </th>
               {row.days.map((minutes, i) => (
                 <td key={week.days[i].date} className={dayClass(week.days[i], today)}>
-                  {minutes > 0 ? formatMinutes(minutes) : ''}
+                  <Cell row={row} day={week.days[i]} minutes={minutes} onOpen={onOpen} />
                 </td>
               ))}
               <td className="total">{formatMinutes(row.minutes)}</td>
@@ -56,6 +62,24 @@ export default function WeekGrid({ week, today }: { week: WeekView; today: IsoDa
         </tr>
       </tfoot>
     </table>
+  )
+}
+
+/** A cell's time; on a day the viewer can change, a button that opens it. */
+function Cell({ row, day, minutes, onOpen }: {
+  row: WeekRow; day: WeekDay; minutes: number; onOpen?: (target: PanelTarget) => void
+}) {
+  const text = minutes > 0 ? formatMinutes(minutes) : ''
+  if (!day.editable || !onOpen) return <>{text}</>
+  return (
+    <button
+      type="button"
+      className="cell"
+      aria-label={`${row.projectCode} ${row.taskName}, ${formatDay(day.date)}: ${minutes > 0 ? text : 'no time'}`}
+      onClick={() => onOpen({ date: day.date, projectId: row.projectId, taskId: row.taskId })}
+    >
+      {text}
+    </button>
   )
 }
 
