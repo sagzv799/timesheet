@@ -1,6 +1,6 @@
 # Decisions
 
-A running log of choices and why. The README will summarise these at the end.
+A running log of choices and why. The [README](../README.md) summarises the main ones.
 
 ## Stack
 
@@ -140,8 +140,8 @@ skips existing rows, so it's safe to run twice. Tests and AWS don't have `db/see
   list doesn't demote anyone, because admins can also be appointed in the app.
 - **Deactivated users are refused at sign-in.**
 - **The session carries our user id and role** (`AppUser`), so API code doesn't look the user up on
-  every request. A role change takes effect at the next sign-in; deactivating someone will also end
-  their sessions (Phase 6).
+  every request. Changing someone's role or deactivating them ends their sessions, so it takes effect
+  on their next request (Phase 6).
 
 ## Sessions, CSRF and logout
 

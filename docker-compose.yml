@@ -1,6 +1,6 @@
 # Local run: `docker compose up --build`, then open http://localhost:8080
 #   app       Spring Boot + React     http://localhost:8080
-#   keycloak  local sign-in server    http://localhost:8081  (stands in for Google; wired up in Phase 2)
+#   keycloak  local sign-in server    http://localhost:8081  (stands in for Cognito; test users alice, bob, dana, eve)
 #   postgres  database                localhost:5433  (5433 so it doesn't clash with another local Postgres)
 
 name: timesheet
