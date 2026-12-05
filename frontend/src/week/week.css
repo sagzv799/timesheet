@@ -289,3 +289,67 @@ button.danger {
   display: flex;
   gap: 0.5rem;
 }
+
+/* ---- quick add ---- */
+
+.week-actions {
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.quick-add {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.quick-add input {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 0.375rem;
+  background: transparent;
+  color: inherit;
+}
+
+.quick-add input:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 1px;
+}
+
+.quick-suggestions {
+  position: absolute;
+  z-index: 5;
+  top: 2.6rem;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.25rem 0;
+  list-style: none;
+  background: Canvas;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 0.375rem;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.12);
+}
+
+.quick-suggestions li {
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+}
+
+.quick-suggestions li[aria-selected='true'] {
+  background: color-mix(in srgb, #0d9488 14%, transparent);
+}
+
+.quick-help,
+.quick-logged {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+}
+
+.quick-logged {
+  color: #15803d;
+}

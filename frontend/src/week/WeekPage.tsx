@@ -5,6 +5,7 @@ import { useWeek } from '../api/timesheet'
 import type { IsoDate, WeekView } from '../api/types'
 import { addDays, formatDay, formatMinutes, formatWeek, today, weekStart } from '../dates'
 import EntryPanel, { type PanelTarget } from './EntryPanel'
+import QuickAdd from './QuickAdd'
 import WeekGrid from './WeekGrid'
 import './week.css'
 
@@ -30,6 +31,7 @@ export default function WeekPage({ monday }: { monday: IsoDate }) {
         <>
           {editableDays.length > 0 && (
             <div className="week-actions">
+              <QuickAdd week={week.data} today={todayInWeek} />
               <button
                 type="button"
                 className="primary"

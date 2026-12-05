@@ -416,3 +416,12 @@ it, because the entry's version column catches that one on its own.
   can change. An entry on a project archived since keeps it in the list, marked "(archived)", so it
   can still be corrected. Durations go to the server as typed; its refusals appear in the panel in
   its own words, and a `stale` refusal shows the newer copy, already refetched.
+- **Quick add: one line, one entry** (`[day] code/task duration [note]`, e.g. `tue acme/dev 2 code
+  review`), because people who log time every day hate clicking. Project and task match on prefixes,
+  an exact match beats a longer one, and anything ambiguous is reported, never guessed. Without a day
+  it's today, if today is an open day of the week on screen; otherwise it asks. A live preview says
+  exactly what Enter will log. The parser and suggestions are plain functions with their own tests;
+  the duration still goes to the server as typed.
+- **The box stays focused after Enter**, so the next line can be typed straight away. It's read-only,
+  not disabled, while saving: browsers take focus away from a disabled field (jsdom doesn't, which is
+  why only the browser check caught it; a test now holds a save open and checks).
