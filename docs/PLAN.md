@@ -65,7 +65,7 @@ Step 4.5 (one error format) is done first: every other step returns errors in it
 | 4.3 | `GET /api/weeks/{monday}`: entries, totals per day and per project, status | Totals tests |
 | 4.4 | Submit own week; admin reopen with a reason; both audited | Tests incl. submitting twice, reopening an open week |
 | 4.5 | One error format for all API errors (`application/problem+json`) | Tests |
-| 4.6 | Optimistic locking: editing a stale entry returns 409 | Concurrency test |
+| 4.6 | Optimistic locking: editing a stale entry returns 409 (built in 4.2); concurrent writes per person serialised | Concurrency test, also run with the lock removed to prove it fails |
 
 ## Phase 5 — Week view screens
 

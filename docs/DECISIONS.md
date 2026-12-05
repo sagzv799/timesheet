@@ -383,3 +383,12 @@ skips existing rows, so it's safe to run twice. Tests and AWS don't have `db/see
   editable.
 - **Submit and reopen take the same per-person lock as entry writes**, so an edit can't land halfway
   through either.
+
+## Concurrency, tested
+
+`ConcurrencyTest` fires two requests for the same person at the same instant on two threads, with real
+commits, 20 times per scenario: two entries that together would pass 24 hours (exactly one lands), two
+edits of the same version (one wins, one is `stale`), and a save racing a submit (time never lands in
+a week after it was submitted). With the per-person lock taken out, 39 of the 60 runs fail: the day
+reached 28 hours, and entries landed in submitted weeks. The same-version case still passes without
+it, because the entry's version column catches that one on its own.
