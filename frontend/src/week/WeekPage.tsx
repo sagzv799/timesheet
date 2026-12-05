@@ -1,21 +1,53 @@
-import { useCallback, useState } from 'react'
-import { Link } from 'react-router'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
 import { useWeek } from '../api/timesheet'
 import type { IsoDate, WeekView } from '../api/types'
 import { addDays, formatDay, formatMinutes, formatWeek, today, weekStart } from '../dates'
 import EntryPanel, { type PanelTarget } from './EntryPanel'
 import QuickAdd from './QuickAdd'
+import ShortcutsHelp from './ShortcutsHelp'
+import { useShortcuts } from './useShortcuts'
 import WeekGrid from './WeekGrid'
 import './week.css'
 
 /** One week: where you are, how to move, the grid, and totals per project. */
 export default function WeekPage({ monday }: { monday: IsoDate }) {
   const week = useWeek(monday)
+  const navigate = useNavigate()
   const [panel, setPanel] = useState<PanelTarget | null>(null)
-  const close = useCallback(() => setPanel(null), [])
+  const [help, setHelp] = useState(false)
+  const quickAdd = useRef<HTMLInputElement>(null)
+  const opener = useRef<HTMLElement | null>(null)
   const editableDays = week.data?.days.filter((d) => d.editable).map((d) => d.date) ?? []
   const todayInWeek = today()
+
+  // Remember what opened the panel, and give it focus back when the panel closes: you keep your place.
+  const open = useCallback((target: PanelTarget) => {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setPanel(target)
+  }, [])
+  const close = useCallback(() => setPanel(null), [])
+  const closeHelp = useCallback(() => setHelp(false), [])
+  useEffect(() => {
+    if (!panel && opener.current?.isConnected) {
+      opener.current.focus()
+      opener.current = null
+    }
+  }, [panel])
+
+  const shortcuts = useMemo(() => {
+    const focusQuickAdd = () => quickAdd.current?.focus()
+    return {
+      '/': focusQuickAdd,
+      n: focusQuickAdd,
+      '[': () => navigate(`/weeks/${addDays(monday, -7)}`),
+      ']': () => navigate(`/weeks/${addDays(monday, 7)}`),
+      t: () => navigate(`/weeks/${weekStart(today())}`),
+      '?': () => setHelp(true),
+    }
+  }, [monday, navigate])
+  useShortcuts(shortcuts, !panel && !help)
 
   return (
     <section aria-labelledby="week-title" className="week">
@@ -31,21 +63,23 @@ export default function WeekPage({ monday }: { monday: IsoDate }) {
         <>
           {editableDays.length > 0 && (
             <div className="week-actions">
-              <QuickAdd week={week.data} today={todayInWeek} />
+              <QuickAdd week={week.data} today={todayInWeek} inputRef={quickAdd} />
               <button
                 type="button"
                 className="primary"
-                onClick={() => setPanel({ date: editableDays.includes(todayInWeek) ? todayInWeek : editableDays[0] })}
+                onClick={() => open({ date: editableDays.includes(todayInWeek) ? todayInWeek : editableDays[0] })}
               >
                 Add time
               </button>
             </div>
           )}
-          <WeekGrid week={week.data} today={todayInWeek} onOpen={setPanel} />
+          <WeekGrid week={week.data} today={todayInWeek} onOpen={open} />
           <ProjectTotals week={week.data} />
           {panel && <EntryPanel key={JSON.stringify(panel)} week={week.data} target={panel} onClose={close} />}
+          <p className="muted shortcut-hint">Press <kbd>?</kbd> for keyboard shortcuts.</p>
         </>
       )}
+      {help && <ShortcutsHelp onClose={closeHelp} />}
     </section>
   )
 }

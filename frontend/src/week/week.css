@@ -353,3 +353,61 @@ button.danger {
 .quick-logged {
   color: #15803d;
 }
+
+/* ---- shortcuts ---- */
+
+kbd {
+  font: 0.8rem ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-bottom-width: 2px;
+  border-radius: 0.25rem;
+}
+
+.shortcut-hint {
+  margin: 0;
+}
+
+.week-grid .cell:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: -2px;
+}
+
+.shortcuts-help {
+  position: fixed;
+  top: 15vh;
+  left: 50%;
+  translate: -50% 0;
+  width: min(24rem, 92vw);
+  padding: 1.25rem;
+  background: Canvas;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 0.5rem;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+}
+
+.shortcuts-help h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.shortcuts-help dl {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+}
+
+.shortcuts-help dl > div {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  align-items: center;
+}
+
+.shortcuts-help dt {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.shortcuts-help dd {
+  margin: 0;
+}

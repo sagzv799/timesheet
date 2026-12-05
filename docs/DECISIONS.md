@@ -425,3 +425,9 @@ it, because the entry's version column catches that one on its own.
 - **The box stays focused after Enter**, so the next line can be typed straight away. It's read-only,
   not disabled, while saving: browsers take focus away from a disabled field (jsdom doesn't, which is
   why only the browser check caught it; a test now holds a save open and checks).
+- **Keyboard shortcuts across the week**: `/` or `n` quick add, `[` `]` weeks, `t` this week, `?` the
+  list. They're ignored while typing in a field, while a panel is open, and with Ctrl/⌘/Alt held, so
+  typing in a note or using the browser's own shortcuts never triggers one.
+- **The grid is one tab stop ("roving focus")**: arrows move between rows and open days (closed days
+  are skipped), Home/End jump along the row, Enter opens the cell. Tab gets past the grid in one press
+  instead of fifty. Closing the panel puts focus back on whatever opened it, so you keep your place.

@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useId, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import { ApiError } from '../api/client'
 import { useCreateEntry, useProjects } from '../api/timesheet'
 import type { IsoDate, WeekView } from '../api/types'
@@ -11,9 +11,15 @@ import { parseQuickEntry, suggest, type QuickContext } from './quickAddParser'
  *
  * Keyboard: ↑/↓ move through suggestions, Tab completes, Esc closes the list, Enter saves.
  */
-export default function QuickAdd({ week, today }: { week: WeekView; today: IsoDate }) {
+export default function QuickAdd({ week, today, inputRef }: {
+  week: WeekView
+  today: IsoDate
+  /** Lets the page focus the box (the "/" and "n" shortcuts). */
+  inputRef?: RefObject<HTMLInputElement | null>
+}) {
   const ids = { input: useId(), list: useId(), help: useId() }
-  const input = useRef<HTMLInputElement>(null)
+  const ownRef = useRef<HTMLInputElement>(null)
+  const input = inputRef ?? ownRef
   const projects = useProjects()
   const create = useCreateEntry()
 
