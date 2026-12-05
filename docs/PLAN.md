@@ -87,6 +87,7 @@ Step 4.5 (one error format) is done first: every other step returns errors in it
 | 6.3 | Reopen a week from the admin screen | Manual check |
 | 6.4 | "Books closed through" date: set by admin, audited; blocks edits and submits on or before it | Tests |
 | 6.5 | Admin screens: overview, export, lock date, projects/tasks | Manual check |
+| 6.6 | People: change role, deactivate and reactivate; takes effect at once by ending their sessions; never yourself | Tests |
 
 ## Phase 7 — Extras
 

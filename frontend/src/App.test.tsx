@@ -69,7 +69,16 @@ describe('App', () => {
     backend({ '/api/me': json(dana) })
     render(<App />)
 
-    expect(await screen.findByText('Admin')).toBeInTheDocument()
+    expect(await screen.findByText('Admin', { selector: '.badge' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Admin' })).toHaveAttribute('href', '/admin')
+  })
+
+  it('shows members no way into the admin area', async () => {
+    backend({ '/api/me': json(alice) })
+    render(<App />)
+
+    expect(await screen.findByText('Alice Martin')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument()
   })
 
   it('sends a signed-out visitor straight to sign-in', async () => {

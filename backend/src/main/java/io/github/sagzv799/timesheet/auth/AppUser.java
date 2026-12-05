@@ -14,8 +14,8 @@ import io.github.sagzv799.timesheet.user.User;
  * The signed-in person, as stored in their session: the provider's identity plus our own user id and
  * role, so API code never has to look the user up again.
  *
- * <p>The role is fixed for the life of the session. A promotion or demotion takes effect at the next
- * sign-in; deactivating someone (Phase 6) also ends their sessions.
+ * <p>The role is fixed for the life of the session, so changing someone's role or deactivating them
+ * also ends their sessions (PeopleService): the change takes effect at their next request.
  */
 public class AppUser extends DefaultOidcUser {
 

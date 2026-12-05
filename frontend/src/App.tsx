@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BrowserRouter, Link } from 'react-router'
+import { BrowserRouter, Link, NavLink } from 'react-router'
 import AppRoutes from './AppRoutes'
 import { clearAuthParams } from './auth/navigation'
 import { fetchMe, signIn, signInErrorMessage, signOut, type Me } from './auth/session'
@@ -91,7 +91,15 @@ function SignedIn({ me }: { me: Me }) {
   return (
     <BrowserRouter>
       <header className="app-header">
-        <Link to="/" className="app-name">Timesheet</Link>
+        <span className="app-nav">
+          <Link to="/" className="app-name">Timesheet</Link>
+          {me.admin && (
+            <nav aria-label="Main">
+              <Link to="/">My week</Link>
+              <NavLink to="/admin">Admin</NavLink>
+            </nav>
+          )}
+        </span>
         <span className="who">
           <span>{me.name}</span>
           {me.admin && <span className="badge">Admin</span>}
@@ -108,7 +116,7 @@ function SignedIn({ me }: { me: Me }) {
         </span>
       </header>
       <main>
-        <AppRoutes />
+        <AppRoutes me={me} />
       </main>
     </BrowserRouter>
   )

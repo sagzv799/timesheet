@@ -69,3 +69,29 @@ button:disabled {
 .notice-info {
   background: color-mix(in srgb, currentColor 8%, transparent);
 }
+
+.app-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.app-nav nav {
+  display: flex;
+  gap: 1rem;
+}
+
+.app-nav nav a.active {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

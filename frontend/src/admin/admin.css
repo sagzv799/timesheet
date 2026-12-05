@@ -1,0 +1,233 @@
+.admin {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 3rem;
+}
+
+.admin-nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.admin-nav a {
+  padding: 0.5rem 0.9rem;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.admin-nav a.active {
+  border-bottom-color: #0d9488;
+  font-weight: 600;
+}
+
+.admin-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.admin-header h1 {
+  margin: 0.5rem 0;
+}
+
+.period-picker,
+.period-custom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.period-picker button[aria-pressed='true'] {
+  background: color-mix(in srgb, #0d9488 15%, transparent);
+  border-color: #0d9488;
+}
+
+.period-custom input,
+.inline-form input,
+.admin .entry-form input[type='text'],
+.admin .entry-form input[type='date'] {
+  font: inherit;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 0.375rem;
+  background: transparent;
+  color: inherit;
+}
+
+.admin-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.missing-count {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.button-link {
+  margin-left: auto;
+  padding: 0.4rem 0.9rem;
+  border-radius: 0.375rem;
+  border: 1px solid #0d9488;
+  color: #0d9488;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.overview-grid,
+.admin-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.overview-grid th,
+.overview-grid td,
+.admin-table th,
+.admin-table td {
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.overview-grid thead th,
+.admin-table thead th {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.overview-grid td,
+.overview-grid .total {
+  text-align: right;
+}
+
+.overview-grid tbody th,
+.admin-table tbody th {
+  font-weight: 500;
+}
+
+.overview-grid tfoot th,
+.overview-grid tfoot td,
+.overview-grid .total {
+  font-weight: 600;
+}
+
+.overview-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  min-width: 100%;
+  padding: 0.15rem 0.3rem;
+  border-radius: 0.25rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.overview-cell:hover,
+.overview-cell:focus-visible {
+  background: color-mix(in srgb, #0d9488 10%, transparent);
+}
+
+.pill-missing {
+  background: color-mix(in srgb, #dc2626 15%, transparent);
+  color: #b91c1c;
+}
+
+.pill-archived {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  margin-left: 0.5rem;
+}
+
+.admin-card {
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  border-radius: 0.5rem;
+}
+
+.admin-card h2 {
+  font-size: 1.05rem;
+  margin: 0 0 0.25rem;
+}
+
+.admin-card.confirm {
+  border-color: #0d9488;
+}
+
+.inactive {
+  opacity: 0.65;
+}
+
+.row-actions {
+  display: inline-flex;
+  gap: 0.4rem;
+  justify-content: flex-end;
+}
+
+.admin-table .row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  white-space: normal;
+}
+
+.project-head .form-actions {
+  margin-top: 0.5rem;
+}
+
+.task-list,
+.plain-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0;
+}
+
+.task-list li,
+.plain-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.plain-list li {
+  justify-content: flex-start;
+}
+
+.plain-list .hours {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.lock-current {
+  font-size: 1.1rem;
+  margin: 0 0 0.25rem;
+}

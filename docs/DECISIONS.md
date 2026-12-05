@@ -436,3 +436,35 @@ it, because the entry's version column catches that one on its own.
   empty week. It's an inline confirmation with focus on Submit, not a browser pop-up. After it, the
   server's answer replaces the week, so every way to add time disappears on its own. A refusal (say,
   submitted in another tab) reloads the week and keeps the server's message on screen.
+
+## Admin (Phase 6)
+
+- **The overview is people by weeks for a period** (a month by default, any range up to 27 weeks),
+  with hours, status and totals per week and per person. Only days inside the period count: December
+  includes the week of 30 November, but only its December days. Each cell opens that person's week,
+  read-only, where a submitted week can be reopened with a reason. The period is in the address, so
+  Back works and a view can be bookmarked or shared.
+- **"Missing" means a week that's over and still not submitted**, so the admin knows who to chase.
+  Not for people who have been deactivated, and not for weeks before someone's first sign-in (unless
+  they logged time in them anyway). Deactivated people still appear if they logged time in the period,
+  because their hours still have to be billed.
+- **The CSV export is one row per week, person and project**, with hours to two decimals, billable
+  yes/no and the week's status. That shape pivots in any spreadsheet. It's RFC 4180 (quoted where
+  needed, CRLF line ends), starts with a byte-order mark so Excel reads names as UTF-8, and is sent
+  `no-store`. Text starting with `=`, `+`, `-`, `@`, tab or carriage return gets a leading `'`, so
+  a project called `=HYPERLINK(...)` arrives as text instead of running as a formula. Numbers are
+  written as they are.
+- **Close books ("locked through" a date)**: nothing on or before it can be added, changed, deleted or
+  submitted, by anyone, admins included. Only up to today: you close a period that's over. It can be
+  moved back or cleared, because mistakes happen, but only after a confirmation, and every change is
+  in the audit trail with who, when and the optional reason.
+- **People are created at first sign-in and never deleted**: their time stays billable. Admins change
+  roles and deactivate or reactivate people. A session remembers the role it signed in with, so any
+  of these changes also **ends that person's sessions** (Spring Session finds them by sign-in
+  identity). The change takes effect on their next request, not their next sign-in.
+- **Admins can't change their own account**, so the last admin can't lock everyone out by accident.
+  The screen doesn't offer it, and the server refuses it with `cannot_change_yourself`.
+- **The admin screens are only shown to admins** (members going to `/admin` land on their own week),
+  but that's a convenience. The protection is the server: everything under `/api/admin` needs the
+  admin role.
+
