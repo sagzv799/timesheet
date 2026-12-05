@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { BrowserRouter, Link } from 'react-router'
+import AppRoutes from './AppRoutes'
 import { clearAuthParams } from './auth/navigation'
 import { fetchMe, signIn, signInErrorMessage, signOut, type Me } from './auth/session'
 import './App.css'
@@ -87,9 +89,9 @@ function SignedIn({ me }: { me: Me }) {
   const [signingOut, setSigningOut] = useState(false)
 
   return (
-    <>
+    <BrowserRouter>
       <header className="app-header">
-        <span className="app-name">Timesheet</span>
+        <Link to="/" className="app-name">Timesheet</Link>
         <span className="who">
           <span>{me.name}</span>
           {me.admin && <span className="badge">Admin</span>}
@@ -106,9 +108,8 @@ function SignedIn({ me }: { me: Me }) {
         </span>
       </header>
       <main>
-        <h1>Hello, {me.name.split(' ')[0]}</h1>
-        <p>The week view arrives in Phase 5.</p>
+        <AppRoutes />
       </main>
-    </>
+    </BrowserRouter>
   )
 }

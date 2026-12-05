@@ -13,3 +13,18 @@ main {
   margin: 0 auto;
   padding: 2rem 1.5rem;
 }
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+a.app-name {
+  color: inherit;
+  text-decoration: none;
+}

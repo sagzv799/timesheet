@@ -392,3 +392,47 @@ edits of the same version (one wins, one is `stale`), and a save racing a submit
 a week after it was submitted). With the per-person lock taken out, 39 of the 60 runs fail: the day
 reached 28 hours, and entries landed in submitted weeks. The same-version case still passes without
 it, because the entry's version column catches that one on its own.
+
+## The frontend (Phase 5)
+
+- **TanStack Query for all server data.** Screens never call `fetch` themselves; hooks do, and every
+  change says which cached weeks it makes stale, so the screen redraws from the server's answer instead
+  of patching its own copy. A failed edit refetches too (a `stale` error means our copy is old). An
+  expired session sends you to sign in; client errors aren't retried.
+- **Dates are `YYYY-MM-DD` strings, never time-zone-bound `Date`s.** `new Date("2026-12-07")` is
+  midnight UTC, which is Sunday evening in New York: one wrong zone and the week shifts by a day.
+  Arithmetic is done in whole days; "today" is the local date. The tests reuse the backend's
+  `WeekMath` cases so both sides agree.
+- **The week is in the address** (`/weeks/2026-12-07`): bookmarkable, and Back works. A non-Monday is
+  corrected to its Monday by replacing the history entry, so Back doesn't bounce through it.
+- **The grid is a real table**, so screen readers announce row and column headers and it pastes into
+  a spreadsheet. Empty cells are blank, so the time that was logged stands out. Days you can't change
+  are shaded, with the reason on hover, taken from the server's `editable` flag.
+- **Editing happens in a side panel opened from the grid.** Cells on days you can change are buttons
+  (so keyboard and screen-reader users reach them); closed days are plain text. The panel lists the
+  cell's entries (a cell can hold several) with edit and delete, and a form already filled in with
+  that project, task and day. Delete asks once more inline rather than with a browser pop-up.
+- **The form offers only what the server would accept:** active projects and tasks, and only days you
+  can change. An entry on a project archived since keeps it in the list, marked "(archived)", so it
+  can still be corrected. Durations go to the server as typed; its refusals appear in the panel in
+  its own words, and a `stale` refusal shows the newer copy, already refetched.
+- **Quick add: one line, one entry** (`[day] code/task duration [note]`, e.g. `tue acme/dev 2 code
+  review`), because people who log time every day hate clicking. Project and task match on prefixes,
+  an exact match beats a longer one, and anything ambiguous is reported, never guessed. Without a day
+  it's today, if today is an open day of the week on screen; otherwise it asks. A live preview says
+  exactly what Enter will log. The parser and suggestions are plain functions with their own tests;
+  the duration still goes to the server as typed.
+- **The box stays focused after Enter**, so the next line can be typed straight away. It's read-only,
+  not disabled, while saving: browsers take focus away from a disabled field (jsdom doesn't, which is
+  why only the browser check caught it; a test now holds a save open and checks).
+- **Keyboard shortcuts across the week**: `/` or `n` quick add, `[` `]` weeks, `t` this week, `?` the
+  list. They're ignored while typing in a field, while a panel is open, and with Ctrl/⌘/Alt held, so
+  typing in a note or using the browser's own shortcuts never triggers one.
+- **The grid is one tab stop ("roving focus")**: arrows move between rows and open days (closed days
+  are skipped), Home/End jump along the row, Enter opens the cell. Tab gets past the grid in one press
+  instead of fifty. Closing the panel puts focus back on whatever opened it, so you keep your place.
+- **Submitting asks first, and says what you're handing in**: the total, and any Monday-to-Friday day
+  you can still change that has nothing logged (the usual mistake), or "nothing is logged" for an
+  empty week. It's an inline confirmation with focus on Submit, not a browser pop-up. After it, the
+  server's answer replaces the week, so every way to add time disappears on its own. A refusal (say,
+  submitted in another tab) reloads the week and keeps the server's message on screen.
