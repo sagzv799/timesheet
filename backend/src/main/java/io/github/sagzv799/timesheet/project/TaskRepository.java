@@ -10,6 +10,12 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
 
     List<Task> findByProjectIdOrderByNameAsc(Long projectId);
 
+    /** Every task of the given projects, archived included, for the admin screen. */
+    List<Task> findByProjectIdInOrderByNameAsc(Collection<Long> projectIds);
+
+    /** Task names are unique per project, ignoring case. */
+    boolean existsByProjectIdAndNameIgnoreCase(Long projectId, String name);
+
     /**
      * Tasks people can log time against, for the entry picker. A task is only usable if neither it
      * nor its project is archived: archiving a project must hide all its tasks too.

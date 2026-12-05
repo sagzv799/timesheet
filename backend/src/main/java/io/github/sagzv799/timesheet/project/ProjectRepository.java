@@ -9,6 +9,9 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
 
     Optional<Project> findByCode(String code);
 
+    /** Everything, archived included, for the admin screen. */
+    List<Project> findAllByOrderByCodeAsc();
+
     /** What people can log time against. */
     List<Project> findByArchivedAtIsNullOrderByCodeAsc();
 }
