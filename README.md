@@ -287,11 +287,15 @@ work the same way.
 **Making changes**
 
 - Frontend changes show up in the browser as soon as you save.
-- Backend changes need a restart: stop `spring-boot:run` with Ctrl+C and start it again. In an IDE,
-  you can run `TimesheetApplication` in debug mode with the `local,seed` profiles instead, and changes
-  inside a method are swapped in without a restart.
+- The backend restarts itself, in about a second, whenever its compiled classes change (Spring Boot
+  devtools). Saving a `.java` file isn't enough on its own: something has to compile it. In IntelliJ,
+  press ⌘F9 (Build Project), or turn on *Build project automatically* to do it on save. From a
+  terminal, run `./mvnw compile -DskipFrontend` in `backend`. You stay signed in across restarts,
+  because sessions are kept in the database.
 - A new database migration goes in `backend/src/main/resources/db/migration` and runs on the next
-  start.
+  restart.
+- Devtools is only used when running from source: it's left out of the jar, so the Docker image and
+  AWS never have it.
 
 **Stopping and resetting**
 

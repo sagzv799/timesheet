@@ -16,6 +16,11 @@ spring:
     jdbc:
       # Session tables come from a Flyway migration, like every other table.
       initialize-schema: never
+  # Devtools is only on the classpath when running from source. Vite already reloads the browser, so
+  # its LiveReload server isn't needed.
+  devtools:
+    livereload:
+      enabled: false
 
 server:
   # Locally (Vite dev server proxy) forwarded headers are trusted; the aws profile switches this off.
