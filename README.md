@@ -35,6 +35,9 @@ sign-in page) with four test accounts:
 
 `docker compose down -v` resets everything to the sample data.
 
+To work on the code with the backend and frontend running on their own, see
+[Working on it](#working-on-it).
+
 ### A quick tour
 
 ![Logging two entries from the keyboard with quick add](docs/guide/quick-add.gif)
@@ -238,16 +241,64 @@ in [docs/openapi.json](docs/openapi.json).
 
 ## Working on it
 
-- Backend: Java 21, plus Docker for the tests. Start Postgres and Keycloak from Compose, then run the
-  app with the local profiles:
+For day-to-day work I don't run the app in Docker. Only the database and Keycloak run in containers,
+while the backend and frontend run on their own, so changes show up without rebuilding an image.
 
-  ```bash
-  docker compose up -d postgres keycloak
-  cd backend && ./mvnw spring-boot:run -DskipFrontend -Dspring-boot.run.profiles=local,seed
-  ```
+You'll need Java 21, Node 22 or later, and Docker.
 
-- Frontend: Node 22 or later. `cd frontend && npm install && npm run dev` serves it on
-  http://localhost:5173 and forwards API calls to :8080.
+**1. Start Postgres and Keycloak**
+
+```bash
+docker compose up -d postgres keycloak
+```
+
+That starts only those two services, not the `app` one, so port 8080 stays free for the backend. If
+you ran the whole thing with `docker compose up` earlier, its `app` container is still holding 8080:
+`docker compose stop app` frees it, and your data stays.
+
+Postgres listens on localhost:5433 and Keycloak on http://localhost:8081. Keycloak is slow to start
+the first time, and `docker compose ps` shows it as `healthy` once it's ready.
+
+**2. Run the backend** (in its own terminal)
+
+```bash
+cd backend
+./mvnw spring-boot:run -DskipFrontend -Dspring-boot.run.profiles=local,seed
+```
+
+This serves the API on http://localhost:8080. The `local` profile signs in through the Keycloak
+container, and `seed` loads the sample people, projects and time. Flyway runs the migrations on
+startup. `-DskipFrontend` skips the npm build, because Vite serves the screens in development.
+
+**3. Run the frontend** (in another terminal)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+**4. Open http://localhost:5173** and sign in with one of the test accounts above.
+
+Use 5173, not 8080. Vite passes `/api`, `/login`, `/oauth2`, `/logout` and `/actuator` through to the
+backend, so the browser sees one address, just like in production, and the session cookie and CSRF
+work the same way.
+
+**Making changes**
+
+- Frontend changes show up in the browser as soon as you save.
+- Backend changes need a restart: stop `spring-boot:run` with Ctrl+C and start it again. In an IDE,
+  you can run `TimesheetApplication` in debug mode with the `local,seed` profiles instead, and changes
+  inside a method are swapped in without a restart.
+- A new database migration goes in `backend/src/main/resources/db/migration` and runs on the next
+  start.
+
+**Stopping and resetting**
+
+```bash
+docker compose stop                # stop Postgres and Keycloak, keep the data
+docker compose down -v             # remove them and the database, back to the sample data
+```
 
 ## What I'd do next
 
