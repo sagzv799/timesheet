@@ -70,7 +70,7 @@ books through a date, and manage people and projects.
 
 ---
 
-## Decisions worth explaining
+## Key design decisions
 
 The full log, with more reasoning than fits here, is in [docs/DECISIONS.md](docs/DECISIONS.md).
 
@@ -91,7 +91,7 @@ Admins can fix anyone's entries, but only where the owner still could. The books
 admins too, because books that an admin can quietly change aren't closed. An admin can move the date
 back if they really need to, and that change is recorded with a reason.
 
-One rule I didn't see coming: moving an entry to another day needs both days to be editable. Otherwise
+One less obvious rule: moving an entry to another day needs both days to be editable. Otherwise
 you could move time out of a submitted week, which is a back door for deleting from it.
 
 All of these rules live in one plain Java class, `EditPolicy`, and its tests try every combination.
