@@ -330,6 +330,24 @@ describe('the admin area', () => {
       expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ code: 'NEW', name: 'New thing', client: 'Firm', billable: false })
     })
 
+    it('explains each field of a new project, and keeps the hints when editing', async () => {
+      backend({ 'GET /api/admin/projects': () => json(projects()) })
+      open('/admin/projects')
+      await userEvent.click(await screen.findByRole('button', { name: 'New project' }))
+      const form = screen.getByRole('form', { name: 'New project' })
+
+      expect(within(form).getByLabelText('Code')).toHaveAccessibleDescription(/type when logging time/)
+      expect(within(form).getByLabelText('Code')).toHaveAccessibleDescription(/can't be changed later/)
+      expect(within(form).getByLabelText('Name')).toHaveAccessibleDescription(/What the work is/)
+      expect(within(form).getByLabelText('Client')).toHaveAccessibleDescription(/Who the work is for/)
+      expect(within(form).getByLabelText('Billable')).toHaveAccessibleDescription(/isn't charged for/)
+
+      await userEvent.click(within(form).getByRole('button', { name: 'Cancel' }))
+      const acme = screen.getByRole('article', { name: /ACME/ })
+      await userEvent.click(within(acme).getByRole('button', { name: 'Edit' }))
+      expect(within(acme).getByLabelText('Client')).toHaveAccessibleDescription(/Who the work is for/)
+    })
+
     it('shows why a project was refused and keeps what was typed', async () => {
       backend({
         'GET /api/admin/projects': () => json(projects()),

@@ -68,7 +68,12 @@ function NewProject() {
       <div className="field">
         <label htmlFor="new-code">Code</label>
         <input id="new-code" required autoFocus maxLength={20} pattern="[A-Za-z0-9][A-Za-z0-9\-]{1,19}"
-          title="2 to 20 letters, digits or dashes" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
+          title="2 to 20 letters, digits or dashes" aria-describedby="new-code-hint"
+          value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
+        <small id="new-code-hint" className="muted">
+          A short, unique tag people type when logging time, like ACME in <code>acme/dev 1.5</code>. 2 to 20
+          letters, digits or dashes. It can't be changed later.
+        </small>
       </div>
       <Fields idPrefix="new" fields={fields} onChange={setFields} />
       <ErrorNotice error={create.error} />
@@ -85,18 +90,32 @@ function Fields({ idPrefix, fields, onChange }: { idPrefix: string; fields: Proj
     <>
       <div className="field">
         <label htmlFor={`${idPrefix}-name`}>Name</label>
-        <input id={`${idPrefix}-name`} required maxLength={100} value={fields.name}
+        <input id={`${idPrefix}-name`} required maxLength={100} value={fields.name} aria-describedby={`${idPrefix}-name-hint`}
           onChange={(e) => onChange({ ...fields, name: e.target.value })} />
+        <small id={`${idPrefix}-name-hint`} className="muted">
+          What the work is, like "Website rebuild". People see it next to the code when they pick a project.
+        </small>
       </div>
       <div className="field">
         <label htmlFor={`${idPrefix}-client`}>Client</label>
-        <input id={`${idPrefix}-client`} required maxLength={100} value={fields.client}
+        <input id={`${idPrefix}-client`} required maxLength={100} value={fields.client} aria-describedby={`${idPrefix}-client-hint`}
           onChange={(e) => onChange({ ...fields, client: e.target.value })} />
+        <small id={`${idPrefix}-client-hint`} className="muted">
+          Who the work is for, like "Acme Corp". For internal work, use the firm's own name. It's a column in
+          the CSV export used for billing.
+        </small>
       </div>
-      <label className="toggle">
-        <input type="checkbox" checked={fields.billable} onChange={(e) => onChange({ ...fields, billable: e.target.checked })} />
-        Billable
-      </label>
+      <div className="field">
+        <label className="toggle">
+          <input type="checkbox" checked={fields.billable} aria-describedby={`${idPrefix}-billable-hint`}
+            onChange={(e) => onChange({ ...fields, billable: e.target.checked })} />
+          Billable
+        </label>
+        <small id={`${idPrefix}-billable-hint`} className="muted">
+          Untick for time the client isn't charged for, like internal work or training. The CSV export marks
+          each line billable or not.
+        </small>
+      </div>
     </>
   )
 }
