@@ -77,7 +77,7 @@ describe('submitting a week', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Submit week…' }))
 
     const confirm = screen.getByRole('alertdialog')
-    expect(confirm).toHaveAccessibleName('Submit 23:30 for 7 – 13 Dec 2026?')
+    expect(confirm).toHaveAccessibleName('Submit 23h 30m for 7 – 13 Dec 2026?')
     expect(confirm).toHaveTextContent('Thursday and Friday have no time logged.')
     expect(confirm).toHaveTextContent('only an admin can reopen it')
     expect(screen.getByRole('button', { name: 'Submit' })).toHaveFocus()

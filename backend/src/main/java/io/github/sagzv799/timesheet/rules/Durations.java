@@ -60,9 +60,17 @@ public final class Durations {
         return BigDecimal.valueOf(minutes).divide(SIXTY, 2, RoundingMode.HALF_UP);
     }
 
-    /** 90 → "1:30", 15 → "0:15". For display. */
+    /**
+     * 90 → "1h 30m", 600 → "10h", 15 → "15m". For display, the same way the web app shows durations:
+     * units spelled out, so 7:30 can't be misread as minutes and seconds.
+     */
     public static String format(int minutes) {
-        return "%d:%02d".formatted(minutes / 60, minutes % 60);
+        int h = minutes / 60;
+        int m = minutes % 60;
+        if (h == 0) {
+            return m == 0 ? "0h" : m + "m";
+        }
+        return m == 0 ? h + "h" : h + "h " + m + "m";
     }
 
     private static int parseMinutes(String text, String original) {

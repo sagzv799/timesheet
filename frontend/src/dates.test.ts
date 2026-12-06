@@ -54,10 +54,14 @@ describe('formatting', () => {
     expect(formatWeek('2026-12-28')).toBe('28 Dec 2026 – 3 Jan 2027')
   })
 
-  it('minutes as hours and minutes', () => {
-    expect(formatMinutes(90)).toBe('1:30')
-    expect(formatMinutes(15)).toBe('0:15')
-    expect(formatMinutes(0)).toBe('0:00')
-    expect(formatMinutes(1440)).toBe('24:00')
+  it('minutes as hours and minutes, with the units spelled out', () => {
+    expect(formatMinutes(90)).toBe('1h 30m')
+    expect(formatMinutes(450)).toBe('7h 30m')
+    expect(formatMinutes(480)).toBe('8h')
+    expect(formatMinutes(45)).toBe('45m')
+    expect(formatMinutes(15)).toBe('15m')
+    expect(formatMinutes(0)).toBe('0h')
+    expect(formatMinutes(1440)).toBe('24h')
+    expect(formatMinutes(1395)).toBe('23h 15m')
   })
 })

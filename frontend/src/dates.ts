@@ -71,7 +71,13 @@ export function formatWeek(monday: IsoDate): string {
   return `${left} – ${right}`
 }
 
-/** 90 → "1:30". Hours and minutes, the way people read a timesheet. */
+/**
+ * 90 → "1h 30m", 480 → "8h", 45 → "45m". Units spelled out, so 7:30 can't be misread as minutes and
+ * seconds, and in a form the duration box accepts back.
+ */
 export function formatMinutes(minutes: number): string {
-  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  if (h === 0) return m === 0 ? '0h' : `${m}m`
+  return m === 0 ? `${h}h` : `${h}h ${m}m`
 }

@@ -73,7 +73,7 @@ describe('the header timer', () => {
     expect(await screen.findByRole('timer')).toHaveTextContent('0:00:0')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(calls.find((c) => c.key === 'POST /api/timer')?.body).toEqual({ projectId: 1, taskId: 11, note: 'standup' })
-    expect(screen.getByRole('button', { name: 'Stop the timer and log 0:15' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Stop the timer and log 15m' })).toBeInTheDocument()
   })
 
   it('remembers what was timed last', async () => {
@@ -91,7 +91,7 @@ describe('the header timer', () => {
     const timer = await screen.findByRole('timer')
     expect(timer).toHaveTextContent(/^0:45:0\d$/)
     expect(timer).toHaveAccessibleName('Timer for ACME · Development: 45 minutes')
-    expect(screen.getByRole('button', { name: 'Stop the timer and log 0:45' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Stop the timer and log 45m' })).toBeInTheDocument()
   })
 
   it("allows for this device's clock being wrong", async () => {
@@ -116,7 +116,7 @@ describe('the header timer', () => {
     show()
     await userEvent.click(await screen.findByRole('button', { name: /Stop the timer/ }))
 
-    expect(await screen.findByRole('status')).toHaveTextContent(/^Logged 1:00 on /)
+    expect(await screen.findByRole('status')).toHaveTextContent(/^Logged 1h on /)
     expect(calls.find((c) => c.key === 'POST /api/timer/stop')?.body).toEqual({ date: today(new Date(timer.startedAt)) })
     expect(screen.getByRole('button', { name: /Start timer/ })).toBeInTheDocument()
   })
@@ -136,7 +136,7 @@ describe('the header timer', () => {
     await userEvent.type(within(form).getByLabelText('Time to log'), '2:30')
     await userEvent.click(within(form).getByRole('button', { name: 'Log it' }))
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Logged 2:30')
+    expect(await screen.findByRole('status')).toHaveTextContent('Logged 2h 30m')
     expect(calls.at(-1)?.body).toMatchObject({ duration: '2:30' })
   })
 

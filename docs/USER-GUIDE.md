@@ -40,7 +40,8 @@ using it you're asked again. **Sign out** is top right.
 - **Previous** and **Next** move between weeks. Every week has its own address
   (`/weeks/2026-11-30`), so you can bookmark one, and the browser's Back button works.
 
-Time is shown as hours and minutes: `7:30` is seven and a half hours.
+Time is shown in hours and minutes, with the units spelled out: `7h 30m` is seven and a half hours,
+`8h` is eight, and `45m` is three quarters of an hour.
 
 ## Logging time
 
@@ -68,7 +69,7 @@ today. To log on another day of the week, start with the day: `tue acme/des 2 wi
 ![Quick add suggesting a task](guide/03-quick-add-suggestions.png)
 
 **Writing the time.** Any of these work: `1.5`, `1:30`, `90m`, `1h30m`, `2h`. A plain number is hours
-(`8` is 8 hours). Time is rounded **up** to the next 15 minutes, so 20 minutes is logged as 0:30.
+(`8` is 8 hours). Time is rounded **up** to the next 15 minutes, so 20 minutes is logged as 30m.
 
 ### 2. The grid: click a cell
 

@@ -481,7 +481,7 @@ it, because the entry's version column catches that one on its own.
 - **Stopping logs a normal entry through the same service as typing one**, so every rule applies:
   closed books, a submitted week, 24 hours in a day, an archived project. If logging is refused, the
   timer keeps running and nothing is lost; it can be corrected or discarded.
-- **Rounded up to 15 minutes, never to nothing**: a 3-minute call is 0:15. The Stop button shows what
+- **Rounded up to 15 minutes, never to nothing**: a 3-minute call is 15m. The Stop button shows what
   it will log before you press it.
 - **Booked on the day it started, where the person is.** The server stores the instant; the browser
   sends the local date it started on (checked to be within a day of the server's). A timer running

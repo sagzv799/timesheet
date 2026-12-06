@@ -35,7 +35,7 @@ export default function OverviewPage() {
         <>
           <p className="admin-summary">
             <span>{overview.data.people.length} people</span>
-            <span>{formatMinutes(overview.data.totalMinutes)} hours logged</span>
+            <span>{formatMinutes(overview.data.totalMinutes)} logged</span>
             <span className={missing > 0 ? 'missing-count' : undefined}>
               {missing === 0 ? 'No missing timesheets' : `${missing} missing timesheet${missing === 1 ? '' : 's'}`}
             </span>

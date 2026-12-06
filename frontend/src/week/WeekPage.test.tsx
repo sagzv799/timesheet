@@ -80,11 +80,11 @@ describe('the week page', () => {
 
     const dev = within(table).getByRole('row', { name: /ACME · Development/ })
     expect(within(dev).getAllByRole('cell').map((c) => c.textContent))
-      .toEqual(['5:00', '', '', '', '', '', '0:15', '5:15']) // empty days stay blank
+      .toEqual(['5h', '', '', '', '', '', '15m', '5h 15m']) // empty days stay blank
 
     const totals = within(table).getByRole('row', { name: /Day total/ })
     expect(within(totals).getAllByRole('cell').map((c) => c.textContent))
-      .toEqual(['5:00', '2:00', '', '', '1:30', '', '0:15', '8:45'])
+      .toEqual(['5h', '2h', '', '', '1h 30m', '', '15m', '8h 45m'])
   })
 
   it('marks today’s column', async () => {
@@ -101,7 +101,7 @@ describe('the week page', () => {
 
     const byProject = await screen.findByRole('region', { name: 'Totals by project' })
     expect(within(byProject).getAllByRole('listitem').map((li) => li.textContent))
-      .toEqual(['ACME Website7:15', 'INTERNAL Internal (non-billable)1:30'])
+      .toEqual(['ACME Website7h 15m', 'INTERNAL Internal (non-billable)1h 30m'])
   })
 
   it('an empty week says so', async () => {

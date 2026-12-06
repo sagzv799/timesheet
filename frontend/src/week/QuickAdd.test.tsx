@@ -83,7 +83,7 @@ describe('quick add', () => {
     await waitFor(() => expect(posts).toEqual([
       { date: '2026-12-09', projectId: 1, taskId: 10, duration: '1.5', note: 'fixed login bug' },
     ]))
-    expect(await screen.findByRole('status', { name: '' })).toHaveTextContent('Logged 1:30 on Wed 9 Dec to ACME · Development.')
+    expect(await screen.findByRole('status', { name: '' })).toHaveTextContent('Logged 1h 30m on Wed 9 Dec to ACME · Development.')
     expect(box).toHaveValue('')
     expect(box).toHaveFocus()
     // jsdom keeps focus on a disabled field where real browsers don't, so check the box is never disabled.
@@ -156,12 +156,12 @@ describe('quick add', () => {
 
   it('a refusal from the server is shown and the text kept, to fix and retry', async () => {
     server(() => new Response(JSON.stringify({ status: 409, code: 'day_over_24h',
-      detail: 'That would put 2026-12-09 over 24 hours (20:00 already logged).' }), { status: 409 }))
+      detail: 'That would put 2026-12-09 over 24 hours (20h already logged).' }), { status: 409 }))
     const box = await openQuickAdd()
 
     await userEvent.type(box, 'acme/dev 8{Enter}')
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('over 24 hours (20:00 already logged)')
+    expect(await screen.findByRole('alert')).toHaveTextContent('over 24 hours (20h already logged)')
     expect(box).toHaveValue('acme/dev 8')
   })
 

@@ -100,11 +100,11 @@ describe('the admin area', () => {
         .toEqual(['Person', 'w/c Mon 30 Nov', 'w/c Mon 7 Dec', 'Total'])
 
       const bob = within(table).getByRole('row', { name: /Bob Okafor/ })
-      expect(within(bob).getByRole('link', { name: /week of Mon 30 Nov: 1:30, Missing/ })).toBeInTheDocument()
+      expect(within(bob).getByRole('link', { name: /week of Mon 30 Nov: 1h 30m, Missing/ })).toBeInTheDocument()
       expect(screen.getByText('1 missing timesheet')).toBeInTheDocument()
-      expect(screen.getByText('16:30 hours logged')).toBeInTheDocument()
+      expect(screen.getByText('16h 30m logged')).toBeInTheDocument()
       const totals = within(table).getByRole('row', { name: /^Total/ })
-      expect(within(totals).getAllByRole('cell').map((c) => c.textContent)).toEqual(['9:30', '7:00', '16:30'])
+      expect(within(totals).getAllByRole('cell').map((c) => c.textContent)).toEqual(['9h 30m', '7h', '16h 30m'])
 
       expect(screen.getByRole('link', { name: 'Export CSV' }))
         .toHaveAttribute('href', '/api/admin/export.csv?from=2026-12-01&to=2026-12-31')

@@ -100,8 +100,18 @@ class DurationsTest {
 
     @Test
     void minutesFormatAsHoursAndMinutes() {
-        assertThat(Durations.format(90)).isEqualTo("1:30");
-        assertThat(Durations.format(15)).isEqualTo("0:15");
-        assertThat(Durations.format(600)).isEqualTo("10:00");
+        assertThat(Durations.format(90)).isEqualTo("1h 30m");
+        assertThat(Durations.format(15)).isEqualTo("15m");
+        assertThat(Durations.format(600)).isEqualTo("10h");
+        assertThat(Durations.format(0)).isEqualTo("0h");
+        assertThat(Durations.format(1395)).isEqualTo("23h 15m");
+    }
+
+    /** The edit form fills the duration box with the displayed value, so every one must read back. */
+    @Test
+    void everyDisplayedDurationReadsBackAsTheSameMinutes() {
+        for (int minutes = Durations.INCREMENT_MINUTES; minutes <= Durations.MAX_MINUTES; minutes += Durations.INCREMENT_MINUTES) {
+            assertThat(Durations.parse(Durations.format(minutes))).as(Durations.format(minutes)).isEqualTo(minutes);
+        }
     }
 }

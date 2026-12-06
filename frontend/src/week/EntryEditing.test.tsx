@@ -124,12 +124,12 @@ describe('editing time from the grid', () => {
     fakeServer([entry({}), entry({ id: 2, minutes: 60, note: 'review', version: 0 }), entry({ id: 3, date: DAYS[5], minutes: 30 })])
     open()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'ACME Development, Mon 7 Dec: 5:00' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'ACME Development, Mon 7 Dec: 5h' }))
 
     expect(within(panel()).getByRole('heading', { name: /ACME · Development · Mon 7 Dec/ })).toBeInTheDocument()
     const lines = within(within(panel()).getByRole('list', { name: 'Entries' })).getAllByRole('listitem')
     expect(lines.map((l) => l.textContent)).toEqual([
-      expect.stringContaining('4:00kickoff'), expect.stringContaining('1:00review'),
+      expect.stringContaining('4hkickoff'), expect.stringContaining('1hreview'),
     ])
     expect(screen.queryByRole('button', { name: /Sat 12 Dec/ })).not.toBeInTheDocument()
   })
@@ -139,9 +139,9 @@ describe('editing time from the grid', () => {
     open()
     await userEvent.click(await screen.findByRole('button', { name: /ACME Development, Mon 7 Dec/ }))
 
-    await userEvent.click(within(panel()).getByRole('button', { name: 'Edit 4:00 entry' }))
+    await userEvent.click(within(panel()).getByRole('button', { name: 'Edit 4h entry' }))
     const time = within(panel()).getByLabelText('Time')
-    expect(time).toHaveValue('4:00')
+    expect(time).toHaveValue('4h')
     await userEvent.clear(time)
     await userEvent.type(time, '2h')
     await userEvent.click(within(panel()).getByRole('button', { name: 'Save' }))
@@ -149,7 +149,7 @@ describe('editing time from the grid', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(server.writes()).toEqual([{ method: 'PUT', url: '/api/entries/1',
       body: { projectId: 1, taskId: 10, date: DAYS[0], duration: '2h', note: 'kickoff', version: 3 } }])
-    expect(await screen.findByRole('button', { name: /ACME Development, Mon 7 Dec: 2:00/ })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /ACME Development, Mon 7 Dec: 2h/ })).toBeInTheDocument()
   })
 
   it('adding more to a cell starts with that project, task and day', async () => {
@@ -193,7 +193,7 @@ describe('editing time from the grid', () => {
     open()
     await userEvent.click(await screen.findByRole('button', { name: /ACME Development, Mon 7 Dec/ }))
 
-    await userEvent.click(within(panel()).getByRole('button', { name: 'Delete 4:00 entry' }))
+    await userEvent.click(within(panel()).getByRole('button', { name: 'Delete 4h entry' }))
     expect(server.writes()).toEqual([])
     await userEvent.click(within(panel()).getByRole('button', { name: 'Confirm delete' }))
 
@@ -221,7 +221,7 @@ describe('editing time from the grid', () => {
     server.refuse('PUT', 'stale', 'Someone else changed this since you loaded it.')
     open()
     await userEvent.click(await screen.findByRole('button', { name: /ACME Development, Mon 7 Dec/ }))
-    await userEvent.click(within(panel()).getByRole('button', { name: 'Edit 4:00 entry' }))
+    await userEvent.click(within(panel()).getByRole('button', { name: 'Edit 4h entry' }))
     await userEvent.click(within(panel()).getByRole('button', { name: 'Save' }))
 
     expect(await within(panel()).findByRole('alert')).toHaveTextContent('Someone else changed this since you opened it')
@@ -231,7 +231,7 @@ describe('editing time from the grid', () => {
     fakeServer([entry({ projectId: 9, projectCode: 'OLD', taskId: 90, taskName: 'Support' })])
     open()
     await userEvent.click(await screen.findByRole('button', { name: /OLD Support, Mon 7 Dec/ }))
-    await userEvent.click(within(panel()).getByRole('button', { name: 'Edit 4:00 entry' }))
+    await userEvent.click(within(panel()).getByRole('button', { name: 'Edit 4h entry' }))
 
     await waitFor(() => expect(within(panel()).getByLabelText('Project')).toHaveDisplayValue(/OLD · .*\(archived\)/))
     expect(within(panel()).getByLabelText('Task')).toHaveDisplayValue('Support (archived)')
