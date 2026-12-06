@@ -62,7 +62,7 @@ class AuditLogTest {
     @AfterEach
     void emptyTables() {
         // TRUNCATE isn't a row-level DELETE, so the append-only trigger doesn't fire. Fine for tests;
-        // in AWS the app's database user won't own the tables, so it can't truncate them (Phase 3).
+        // in AWS the app's database user doesn't own the tables, so it can't truncate them.
         jdbc.execute("truncate audit_log, time_entries, timesheets, timers, period_lock, tasks, projects, users restart identity cascade");
     }
 

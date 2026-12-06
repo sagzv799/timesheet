@@ -56,3 +56,19 @@ management:
     health:
       probes:
         enabled: true
+
+# The API's OpenAPI document and Swagger UI. Under /api, so only signed-in people can see them, like
+# the API itself; "Try it out" uses your session and sends the CSRF token for you.
+springdoc:
+  api-docs:
+    path: /api/docs/openapi.json
+  swagger-ui:
+    path: /api/docs
+    csrf:
+      enabled: true
+    tags-sorter: alpha
+    operations-sorter: method
+  paths-to-match: /api/**
+  # The same document every time, whatever order the controllers load in.
+  writer-with-order-by-keys: true
+  default-produces-media-type: application/json

@@ -1,4 +1,4 @@
-/* Base styles only. Real styling arrives with the week view in Phase 5. */
+/* Base styles shared by every page. Screen-specific styles live next to each screen. */
 :root {
   color-scheme: light dark;
   font: 16px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;

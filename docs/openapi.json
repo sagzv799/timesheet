@@ -1,0 +1,2934 @@
+{
+  "components" : {
+    "schemas" : {
+      "CreateProject" : {
+        "properties" : {
+          "billable" : {
+            "type" : "boolean"
+          },
+          "client" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "code" : {
+            "minLength" : 1,
+            "pattern" : "(?i)^[A-Z0-9][A-Z0-9-]{1,19}$",
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "billable", "client", "code", "name" ],
+        "type" : "object"
+      },
+      "Day" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "editable" : {
+            "type" : "boolean"
+          },
+          "hours" : {
+            "type" : "number"
+          },
+          "locked" : {
+            "type" : "boolean"
+          },
+          "minutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "Entry" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "hours" : {
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "minutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "projectCode" : {
+            "type" : "string"
+          },
+          "projectId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "taskId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "taskName" : {
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "EntryRequest" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "duration" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "note" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "projectId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "taskId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "date", "duration", "projectId", "taskId" ],
+        "type" : "object"
+      },
+      "EntryUpdate" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "duration" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "note" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "projectId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "taskId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "date", "duration", "projectId", "taskId", "version" ],
+        "type" : "object"
+      },
+      "EntryView" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "hours" : {
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "minutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "projectId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "taskId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "userId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "LockRequest" : {
+        "properties" : {
+          "lockedThrough" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "reason" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "lockedThrough" ],
+        "type" : "object"
+      },
+      "LockView" : {
+        "properties" : {
+          "lockedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "lockedBy" : {
+            "type" : "string"
+          },
+          "lockedThrough" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Me" : {
+        "properties" : {
+          "admin" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "role" : {
+            "enum" : [ "MEMBER", "ADMIN" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Overview" : {
+        "properties" : {
+          "from" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "people" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PersonRow"
+            },
+            "type" : "array"
+          },
+          "to" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "totalHours" : {
+            "type" : "number"
+          },
+          "totalMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "weekTotals" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "weeks" : {
+            "items" : {
+              "format" : "date",
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "Person" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PersonRow" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "overdueWeeks" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalHours" : {
+            "type" : "number"
+          },
+          "totalMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "userId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "weeks" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WeekCell"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "PersonView" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "role" : {
+            "enum" : [ "MEMBER", "ADMIN" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Problem" : {
+        "description" : "An RFC 9457 problem document. Branch on `code`; show `detail` to people.",
+        "properties" : {
+          "code" : {
+            "description" : "Stable, for code to branch on.",
+            "example" : "week_submitted",
+            "type" : "string"
+          },
+          "detail" : {
+            "example" : "This week has been submitted. Ask an admin to reopen it.",
+            "type" : "string"
+          },
+          "errors" : {
+            "description" : "Only on `validation`: which fields, and why.",
+            "items" : {
+              "properties" : {
+                "field" : {
+                  "example" : "duration",
+                  "type" : "string"
+                },
+                "message" : {
+                  "example" : "must not be blank",
+                  "type" : "string"
+                }
+              },
+              "type" : "object"
+            },
+            "type" : "array"
+          },
+          "instance" : {
+            "example" : "/api/entries",
+            "type" : "string"
+          },
+          "status" : {
+            "example" : 409,
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "title" : {
+            "example" : "Conflict",
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "detail", "status" ],
+        "type" : "object"
+      },
+      "ProjectTotal" : {
+        "properties" : {
+          "billable" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "hours" : {
+            "type" : "number"
+          },
+          "minutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "projectId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "ProjectView" : {
+        "properties" : {
+          "archived" : {
+            "type" : "boolean"
+          },
+          "billable" : {
+            "type" : "boolean"
+          },
+          "client" : {
+            "type" : "string"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "tasks" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TaskView"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "ReopenRequest" : {
+        "properties" : {
+          "reason" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
+        "type" : "object"
+      },
+      "RoleRequest" : {
+        "properties" : {
+          "role" : {
+            "enum" : [ "MEMBER", "ADMIN" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "role" ],
+        "type" : "object"
+      },
+      "Row" : {
+        "properties" : {
+          "days" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "hours" : {
+            "type" : "number"
+          },
+          "minutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "projectCode" : {
+            "type" : "string"
+          },
+          "projectId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "taskId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "taskName" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "StartRequest" : {
+        "properties" : {
+          "note" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "projectId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "taskId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "projectId", "taskId" ],
+        "type" : "object"
+      },
+      "StopRequest" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "duration" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "TaskRequest" : {
+        "properties" : {
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "name" ],
+        "type" : "object"
+      },
+      "TaskView" : {
+        "properties" : {
+          "archived" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "TimerView" : {
+        "properties" : {
+          "note" : {
+            "type" : "string"
+          },
+          "now" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "projectCode" : {
+            "type" : "string"
+          },
+          "projectId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "projectName" : {
+            "type" : "string"
+          },
+          "startedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "taskId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "taskName" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "UpdateProject" : {
+        "properties" : {
+          "billable" : {
+            "type" : "boolean"
+          },
+          "client" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "billable", "client", "name" ],
+        "type" : "object"
+      },
+      "WeekCell" : {
+        "properties" : {
+          "hours" : {
+            "type" : "number"
+          },
+          "minutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "overdue" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "enum" : [ "OPEN", "SUBMITTED" ],
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "weekStart" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "WeekView" : {
+        "properties" : {
+          "days" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Day"
+            },
+            "type" : "array"
+          },
+          "entries" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Entry"
+            },
+            "type" : "array"
+          },
+          "lockedThrough" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "person" : {
+            "$ref" : "#/components/schemas/Person"
+          },
+          "projects" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProjectTotal"
+            },
+            "type" : "array"
+          },
+          "reopenedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "rows" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Row"
+            },
+            "type" : "array"
+          },
+          "status" : {
+            "enum" : [ "OPEN", "SUBMITTED" ],
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "totalHours" : {
+            "type" : "number"
+          },
+          "totalMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "weekEnd" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "weekStart" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      }
+    },
+    "securitySchemes" : {
+      "csrf" : {
+        "description" : "The value of the XSRF-TOKEN cookie. Needed on POST, PUT and DELETE.",
+        "in" : "header",
+        "name" : "X-XSRF-TOKEN",
+        "type" : "apiKey"
+      },
+      "session" : {
+        "description" : "Set by signing in through the browser at /login.",
+        "in" : "cookie",
+        "name" : "TIMESHEET_SESSION",
+        "type" : "apiKey"
+      }
+    }
+  },
+  "info" : {
+    "description" : "The API behind the timesheet app. The web app is its only client, and it\nlives on the same origin.\n\n**Signing in.** There are no API keys or bearer tokens. Sign in through the\nbrowser (`/login`, OpenID Connect with Cognito or, locally, Keycloak); the app\nkeeps your session in the `TIMESHEET_SESSION` cookie, which JavaScript can't read.\n\n**CSRF.** Every POST, PUT and DELETE must echo the `XSRF-TOKEN` cookie in an\n`X-XSRF-TOKEN` header. \"Try it out\" here does that for you.\n\n**Roles.** Everything under `/api` needs a signed-in member; `/api/admin/**`\nneeds an admin.\n\n**Errors** are RFC 9457 problem documents (`application/problem+json`) with a\nstable `code` to branch on and a `detail` written for people. Each operation\nlists the codes it can return.\n\n**Units.** Time is stored and sent as whole `minutes` (multiples of 15);\n`hours` is the same value for display. Dates are `YYYY-MM-DD`, weeks start on\nMonday.\n",
+    "title" : "Timesheet API",
+    "version" : "dev"
+  },
+  "openapi" : "3.1.0",
+  "paths" : {
+    "/api/admin/export.csv" : {
+      "get" : {
+        "description" : "One row per week, person and project: `week_start, person, email, project_code, project_name, client, billable, hours, week_status`. UTF-8 with a byte-order mark, RFC 4180 quoting, CRLF line ends; text that a spreadsheet would run as a formula starts with `'`. Same period rules as the overview.",
+        "operationId" : "export",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "text/csv" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "The CSV, as a download."
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Signed in, but not allowed (`forbidden`)."
+          }
+        },
+        "summary" : "Export a period as CSV",
+        "tags" : [ "Admin: overview and export" ]
+      }
+    },
+    "/api/admin/lock" : {
+      "delete" : {
+        "description" : "Audited with the optional `reason`. Refusals: 409 `not_locked`.",
+        "operationId" : "clearLock",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "reason",
+          "required" : false,
+          "schema" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Cleared."
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed (`forbidden`), or the CSRF token is missing or stale (`csrf`)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "A rule says no, or the data changed since you read it. See the codes above."
+          }
+        },
+        "security" : [ {
+          "csrf" : [ ],
+          "session" : [ ]
+        } ],
+        "summary" : "Clear the books-closed date",
+        "tags" : [ "Admin: people and closing the books" ]
+      },
+      "get" : {
+        "description" : "All fields null when no period is closed.",
+        "operationId" : "lock",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LockView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Signed in, but not allowed (`forbidden`)."
+          }
+        },
+        "summary" : "The books-closed date",
+        "tags" : [ "Admin: people and closing the books" ]
+      },
+      "put" : {
+        "description" : "Nothing on or before `lockedThrough` can be added, changed or deleted, by anyone. Up to today; can move either way. Audited with the optional `reason`. Refusals: 400 `lock_in_future`, `validation`.",
+        "operationId" : "setLock",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LockRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LockView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed (`forbidden`), or the CSRF token is missing or stale (`csrf`)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "A rule says no, or the data changed since you read it. See the codes above."
+          }
+        },
+        "security" : [ {
+          "csrf" : [ ],
+          "session" : [ ]
+        } ],
+        "summary" : "Close the books through a date",
+        "tags" : [ "Admin: people and closing the books" ]
+      }
+    },
+    "/api/admin/overview" : {
+      "get" : {
+        "description" : "People by weeks, with minutes and status per week, totals, and `overdue` for a week that's over and still not submitted (not counted for deactivated people, or for weeks before someone first signed in). Only days inside the period count. Active people, plus anyone deactivated who logged time in it. Refusals: 400 `bad_period` (missing, or `to` before `from`), `period_too_long` (over 27 weeks).",
+        "operationId" : "overview",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Overview"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Signed in, but not allowed (`forbidden`)."
+          }
+        },
+        "summary" : "Everyone's time for a period",
+        "tags" : [ "Admin: overview and export" ]
+      }
+    },
+    "/api/admin/people" : {
+      "get" : {
+        "description" : "Everyone who has signed in, sorted by name. Nobody is ever deleted.",
+        "operationId" : "people",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PersonView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Signed in, but not allowed (`forbidden`)."
+          }
+        },
+        "summary" : "Everyone",
+        "tags" : [ "Admin: people and closing the books" ]
+      }
+    },
+    "/api/admin/people/{id}/activate" : {
+      "post" : {
+        "description" : "Audited. Refusals: 404 `not_found`; 409 `cannot_change_yourself`.",
+        "operationId" : "activate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PersonView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed (`forbidden`), or the CSRF token is missing or stale (`csrf`)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "No such thing, or not yours to see (`not_found`)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "A rule says no, or the data changed since you read it. See the codes above."
+          }
+        },
+        "security" : [ {
+          "csrf" : [ ],
+          "session" : [ ]
+        } ],
+        "summary" : "Reactivate someone",
+        "tags" : [ "Admin: people and closing the books" ]
+      }
+    },
+    "/api/admin/people/{id}/deactivate" : {
+      "post" : {
+        "description" : "They're signed out now and refused at sign-in; their time is kept. Audited. Refusals: 404 `not_found`; 409 `cannot_change_yourself`.",
+        "operationId" : "deactivate",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PersonView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed (`forbidden`), or the CSRF token is missing or stale (`csrf`)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "No such thing, or not yours to see (`not_found`)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "A rule says no, or the data changed since you read it. See the codes above."
+          }
+        },
+        "security" : [ {
+          "csrf" : [ ],
+          "session" : [ ]
+        } ],
+        "summary" : "Deactivate someone",
+        "tags" : [ "Admin: people and closing the books" ]
+      }
+    },
+    "/api/admin/people/{id}/role" : {
+      "put" : {
+        "description" : "Takes effect at once: their sessions are ended. Audited. Refusals: 404 `not_found`; 409 `cannot_change_yourself`.",
+        "operationId" : "role",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RoleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PersonView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed (`forbidden`), or the CSRF token is missing or stale (`csrf`)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "No such thing, or not yours to see (`not_found`)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "A rule says no, or the data changed since you read it. See the codes above."
+          }
+        },
+        "security" : [ {
+          "csrf" : [ ],
+          "session" : [ ]
+        } ],
+        "summary" : "Change someone's role",
+        "tags" : [ "Admin: people and closing the books" ]
+      }
+    },
+    "/api/admin/projects" : {
+      "get" : {
+        "description" : "Archived ones included.",
+        "operationId" : "all",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProjectView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Signed in, but not allowed (`forbidden`)."
+          }
+        },
+        "summary" : "Every project and task",
+        "tags" : [ "Admin: projects and tasks" ]
+      },
+      "post" : {
+        "description" : "`code` is 2 to 20 letters, digits or dashes, stored in upper case. Audited. Refusals: 400 `validation`; 409 `duplicate_code`.",
+        "operationId" : "create_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateProject"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProjectView"
+                }
+              }
+            },
+            "description" : "Created."
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed (`forbidden`), or the CSRF token is missing or stale (`csrf`)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "A rule says no, or the data changed since you read it. See the codes above."
+          }
+        },
+        "security" : [ {
+          "csrf" : [ ],
+          "session" : [ ]
+        } ],
+        "summary" : "Create a project",
+        "tags" : [ "Admin: projects and tasks" ]
+      }
+    },
+    "/api/admin/projects/{id}" : {
+      "put" : {
+        "description" : "Name, client and billable; the code never changes. Audited.",
+        "operationId" : "update_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateProject"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProjectView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed (`forbidden`), or the CSRF token is missing or stale (`csrf`)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "No such thing, or not yours to see (`not_found`)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "A rule says no, or the data changed since you read it. See the codes above."
+          }
+        },
+        "security" : [ {
+          "csrf" : [ ],
+          "session" : [ ]
+        } ],
+        "summary" : "Change a project",
+        "tags" : [ "Admin: projects and tasks" ]
+      }
+    },
+    "/api/admin/projects/{id}/archive" : {
+      "post" : {
+        "description" : "No new time can be logged on it or its tasks. Audited.",
+        "operationId" : "archive",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProjectView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed (`forbidden`), or the CSRF token is missing or stale (`csrf`)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "No such thing, or not yours to see (`not_found`)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "A rule says no, or the data changed since you read it. See the codes above."
+          }
+        },
+        "security" : [ {
+          "csrf" : [ ],
+          "session" : [ ]
+        } ],
+        "summary" : "Archive a project",
+        "tags" : [ "Admin: projects and tasks" ]
+      }
+    },
+    "/api/admin/projects/{id}/tasks" : {
+      "post" : {
+        "description" : "Audited. Refusals: 409 `duplicate_task`.",
+        "operationId" : "createTask",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TaskRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TaskView"
+                }
+              }
+            },
+            "description" : "Created."
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed (`forbidden`), or the CSRF token is missing or stale (`csrf`)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "No such thing, or not yours to see (`not_found`)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "A rule says no, or the data changed since you read it. See the codes above."
+          }
+        },
+        "security" : [ {
+          "csrf" : [ ],
+          "session" : [ ]
+        } ],
+        "summary" : "Add a task",
+        "tags" : [ "Admin: projects and tasks" ]
+      }
+    },
+    "/api/admin/projects/{id}/unarchive" : {
+      "post" : {
+        "description" : "Audited.",
+        "operationId" : "unarchive",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProjectView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed (`forbidden`), or the CSRF token is missing or stale (`csrf`)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "No such thing, or not yours to see (`not_found`)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "A rule says no, or the data changed since you read it. See the codes above."
+          }
+        },
+        "security" : [ {
+          "csrf" : [ ],
+          "session" : [ ]
+        } ],
+        "summary" : "Unarchive a project",
+        "tags" : [ "Admin: projects and tasks" ]
+      }
+    },
+    "/api/admin/tasks/{id}" : {
+      "put" : {
+        "description" : "Audited. Refusals: 409 `duplicate_task`.",
+        "operationId" : "renameTask",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TaskRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TaskView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed (`forbidden`), or the CSRF token is missing or stale (`csrf`)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "No such thing, or not yours to see (`not_found`)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "A rule says no, or the data changed since you read it. See the codes above."
+          }
+        },
+        "security" : [ {
+          "csrf" : [ ],
+          "session" : [ ]
+        } ],
+        "summary" : "Rename a task",
+        "tags" : [ "Admin: projects and tasks" ]
+      }
+    },
+    "/api/admin/tasks/{id}/archive" : {
+      "post" : {
+        "description" : "Audited.",
+        "operationId" : "archiveTask",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TaskView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed (`forbidden`), or the CSRF token is missing or stale (`csrf`)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "No such thing, or not yours to see (`not_found`)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "A rule says no, or the data changed since you read it. See the codes above."
+          }
+        },
+        "security" : [ {
+          "csrf" : [ ],
+          "session" : [ ]
+        } ],
+        "summary" : "Archive a task",
+        "tags" : [ "Admin: projects and tasks" ]
+      }
+    },
+    "/api/admin/tasks/{id}/unarchive" : {
+      "post" : {
+        "description" : "Audited.",
+        "operationId" : "unarchiveTask",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TaskView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed (`forbidden`), or the CSRF token is missing or stale (`csrf`)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "No such thing, or not yours to see (`not_found`)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "A rule says no, or the data changed since you read it. See the codes above."
+          }
+        },
+        "security" : [ {
+          "csrf" : [ ],
+          "session" : [ ]
+        } ],
+        "summary" : "Unarchive a task",
+        "tags" : [ "Admin: projects and tasks" ]
+      }
+    },
+    "/api/admin/weeks/{weekStart}/reopen" : {
+      "post" : {
+        "description" : "So its owner can change it and submit again. A `reason` is required and kept in the audit log. Answers with the week. Refusals: 400 `not_a_monday`, `validation`; 404 `not_found`; 409 `not_submitted`, `period_locked` (the whole week is in a closed period).",
+        "operationId" : "reopen",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "weekStart",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReopenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WeekView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed (`forbidden`), or the CSRF token is missing or stale (`csrf`)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "No such thing, or not yours to see (`not_found`)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "A rule says no, or the data changed since you read it. See the codes above."
+          }
+        },
+        "security" : [ {
+          "csrf" : [ ],
+          "session" : [ ]
+        } ],
+        "summary" : "Reopen a submitted week",
+        "tags" : [ "Admin: weeks" ]
+      }
+    },
+    "/api/entries" : {
+      "post" : {
+        "description" : "For yourself. `duration` is text as people type it: `1.5`, `1:30`, `90m`, `2h`; a bare number is hours. Rounded up to the next 15 minutes; at most 24 hours in an entry and in a day. Refusals: 400 `invalid_duration`, `invalid_task`, `validation`; 409 `archived`, `period_locked` (on or before the books-closed date), `week_submitted` (the week is submitted), `day_over_24h`.",
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EntryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntryView"
+                }
+              }
+            },
+            "description" : "Logged. `Location` is the new entry."
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed (`forbidden`), or the CSRF token is missing or stale (`csrf`)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "A rule says no, or the data changed since you read it. See the codes above."
+          }
+        },
+        "security" : [ {
+          "csrf" : [ ],
+          "session" : [ ]
+        } ],
+        "summary" : "Log time",
+        "tags" : [ "Time entries" ]
+      }
+    },
+    "/api/entries/{id}" : {
+      "delete" : {
+        "description" : "The row is deleted; its last state stays in the audit log. `version` as for a change. Refusals: 404 `not_found`; 409 `stale`, `period_locked` (on or before the books-closed date), `week_submitted` (the week is submitted).",
+        "operationId" : "delete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "version",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Deleted."
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed (`forbidden`), or the CSRF token is missing or stale (`csrf`)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "No such thing, or not yours to see (`not_found`)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "A rule says no, or the data changed since you read it. See the codes above."
+          }
+        },
+        "security" : [ {
+          "csrf" : [ ],
+          "session" : [ ]
+        } ],
+        "summary" : "Delete an entry",
+        "tags" : [ "Time entries" ]
+      },
+      "put" : {
+        "description" : "Send the `version` you last read: if the entry changed since, 409 `stale` and nothing is saved. Members change their own entries; admins anyone's, under the same rules. Moving it to another day needs both days to be changeable. Refusals: 404 `not_found` (including someone else's entry, for a member); 409 `stale`, `period_locked` (on or before the books-closed date), `week_submitted` (the week is submitted), `archived` (moving onto an archived project or task), `day_over_24h`.",
+        "operationId" : "update",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EntryUpdate"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntryView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed (`forbidden`), or the CSRF token is missing or stale (`csrf`)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "No such thing, or not yours to see (`not_found`)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "A rule says no, or the data changed since you read it. See the codes above."
+          }
+        },
+        "security" : [ {
+          "csrf" : [ ],
+          "session" : [ ]
+        } ],
+        "summary" : "Change an entry",
+        "tags" : [ "Time entries" ]
+      }
+    },
+    "/api/me" : {
+      "get" : {
+        "description" : "Your id, name, email and role, from the session (no database read).",
+        "operationId" : "me",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Me"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Signed in, but not allowed (`forbidden`)."
+          }
+        },
+        "summary" : "Who is signed in",
+        "tags" : [ "Me" ]
+      }
+    },
+    "/api/projects" : {
+      "get" : {
+        "description" : "Sorted by code. Archived projects and tasks are left out: no new time can go on them.",
+        "operationId" : "active",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProjectView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Signed in, but not allowed (`forbidden`)."
+          }
+        },
+        "summary" : "Active projects and their active tasks",
+        "tags" : [ "Projects" ]
+      }
+    },
+    "/api/timer" : {
+      "delete" : {
+        "description" : "Nothing is logged. Refusals: 409 `no_timer`.",
+        "operationId" : "discard",
+        "responses" : {
+          "204" : {
+            "description" : "Discarded."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed (`forbidden`), or the CSRF token is missing or stale (`csrf`)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "A rule says no, or the data changed since you read it. See the codes above."
+          }
+        },
+        "security" : [ {
+          "csrf" : [ ],
+          "session" : [ ]
+        } ],
+        "summary" : "Discard the timer",
+        "tags" : [ "Timer" ]
+      },
+      "get" : {
+        "description" : "With `startedAt` and the server's `now`, so a client can show elapsed time whatever its own clock says. 204 when no timer is running.",
+        "operationId" : "current",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimerView"
+                }
+              }
+            },
+            "description" : "A timer is running."
+          },
+          "204" : {
+            "description" : "No timer is running."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Signed in, but not allowed (`forbidden`)."
+          }
+        },
+        "summary" : "Your running timer",
+        "tags" : [ "Timer" ]
+      },
+      "post" : {
+        "description" : "Refusals: 400 `invalid_task`, `validation`; 409 `timer_running`, `archived`.",
+        "operationId" : "start",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StartRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TimerView"
+                }
+              }
+            },
+            "description" : "Started."
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed (`forbidden`), or the CSRF token is missing or stale (`csrf`)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "A rule says no, or the data changed since you read it. See the codes above."
+          }
+        },
+        "security" : [ {
+          "csrf" : [ ],
+          "session" : [ ]
+        } ],
+        "summary" : "Start a timer",
+        "tags" : [ "Timer" ]
+      }
+    },
+    "/api/timer/stop" : {
+      "post" : {
+        "description" : "Logs a time entry through the same rules as POST /api/entries: the elapsed time rounded up to 15 minutes (at least 15), on `date`, the day it started where you are (defaults to the server's date; at most a day either side). Or send `duration` to log that instead. If logging is refused, the timer keeps running. Refusals: 400 `bad_day`, `invalid_duration`; 409 `no_timer`, `timer_too_long` (over 24 hours: send a `duration`), `period_locked` (on or before the books-closed date), `week_submitted` (the week is submitted), `archived`, `day_over_24h`.",
+        "operationId" : "stop",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StopRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntryView"
+                }
+              }
+            },
+            "description" : "Logged. `Location` is the new entry."
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed (`forbidden`), or the CSRF token is missing or stale (`csrf`)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "A rule says no, or the data changed since you read it. See the codes above."
+          }
+        },
+        "security" : [ {
+          "csrf" : [ ],
+          "session" : [ ]
+        } ],
+        "summary" : "Stop the timer and log the time",
+        "tags" : [ "Timer" ]
+      }
+    },
+    "/api/weeks/{weekStart}" : {
+      "get" : {
+        "description" : "Your own week, or (admins) anyone's with `userId`. Includes per-day `editable` and `locked` flags, rows per project and task, totals per day and project, and the entries. Refusals: 400 `not_a_monday`; 404 `not_found` (someone else's week, for a member).",
+        "operationId" : "week",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "weekStart",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "userId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WeekView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Signed in, but not allowed (`forbidden`)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "No such thing, or not yours to see (`not_found`)."
+          }
+        },
+        "summary" : "A week",
+        "tags" : [ "Weeks" ]
+      }
+    },
+    "/api/weeks/{weekStart}/submit" : {
+      "post" : {
+        "description" : "Hands the week in: from now on its entries can't be added, changed or deleted until an admin reopens it. Audited. Answers with the week, now read-only. Refusals: 400 `not_a_monday`; 409 `already_submitted`.",
+        "operationId" : "submit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "weekStart",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WeekView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "The request is invalid (`validation`, `malformed_request`, or a rule's own code)."
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not signed in (`signed_out`)."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed (`forbidden`), or the CSRF token is missing or stale (`csrf`)."
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "No such thing, or not yours to see (`not_found`)."
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "A rule says no, or the data changed since you read it. See the codes above."
+          }
+        },
+        "security" : [ {
+          "csrf" : [ ],
+          "session" : [ ]
+        } ],
+        "summary" : "Submit your week",
+        "tags" : [ "Weeks" ]
+      }
+    }
+  },
+  "security" : [ {
+    "session" : [ ]
+  } ],
+  "servers" : [ {
+    "description" : "This server",
+    "url" : "/"
+  } ],
+  "tags" : [ {
+    "description" : "Everyone's time for a period.",
+    "name" : "Admin: overview and export"
+  }, {
+    "description" : "Who can use the app, and the books-closed date.",
+    "name" : "Admin: people and closing the books"
+  }, {
+    "description" : "Projects and tasks are archived, never deleted: logged time keeps pointing at them.",
+    "name" : "Admin: projects and tasks"
+  }, {
+    "description" : "Reopening someone's submitted week.",
+    "name" : "Admin: weeks"
+  }, {
+    "description" : "Who is signed in.",
+    "name" : "Me"
+  }, {
+    "description" : "What time can be logged against.",
+    "name" : "Projects"
+  }, {
+    "description" : "Logging, changing and deleting time. Reading is through the week: GET /api/weeks/{weekStart}.",
+    "name" : "Time entries"
+  }, {
+    "description" : "Your running timer: at most one, kept on the server. Stopping it logs a time entry.",
+    "name" : "Timer"
+  }, {
+    "description" : "A person's week (Monday to Sunday): entries, totals and status, and submitting it.",
+    "name" : "Weeks"
+  } ]
+}

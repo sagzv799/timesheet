@@ -30,7 +30,7 @@ For day-to-day frontend work, `npm run dev` runs Vite on :5173 and forwards back
 Flyway owns every table, including Spring Session's (`V1__spring_session.sql`). Hibernate is set to
 `validate` only, so it can never change the schema behind our backs.
 
-## Security baseline (until Phase 2)
+## Signed-out requests
 
 Health check and static files are public. Anything under `/api` or other actuator endpoints needs a
 signed-in user, and an API call that isn't signed in gets a plain `401`, never a redirect to a login page
@@ -41,7 +41,7 @@ signed-in user, and an API call that isn't signed in gets a plain `401`, never a
 The Docker build packages but doesn't run tests: the tests need Docker themselves (Testcontainers), and
 CI already runs them before it builds the image.
 
-## Data model (Phase 1)
+## Data model
 
 - **Minutes, not hours.** Entries store whole minutes; hours only appear in display and export
   (two decimals, computed exactly). Totals can never drift from floating-point sums.
@@ -74,7 +74,7 @@ outright without one, so no code path can save a change without its audit row or
 It stores a fixed snapshot record per entity type, not the entity itself, so what gets logged doesn't
 change by accident when someone adds a field.
 
-Caveat: the trigger doesn't stop `TRUNCATE` or a table owner dropping it. In AWS (Phase 3) the app
+Caveat: the trigger doesn't stop `TRUNCATE` or a table owner dropping it. In AWS the app
 connects as a database user that doesn't own the tables, so it can't do either.
 
 ## Entering time
@@ -84,7 +84,7 @@ connects as a database user that doesn't own the tables, so it can't do either.
 - **A bare number means hours** (`8` is 8 hours), since that's how people talk about timesheets.
   `90` is therefore rejected as more than 24 hours rather than silently read as 90 minutes. Also
   accepted: `1.5`, `1:30`, `90m`, `1h30m`.
-- **One entry is at most 24 hours**, and (from Phase 4) so is one person's day in total.
+- **One entry is at most 24 hours**, and so is one person's day in total.
 
 ## Who can change an entry
 
@@ -141,7 +141,7 @@ skips existing rows, so it's safe to run twice. Tests and AWS don't have `db/see
 - **Deactivated users are refused at sign-in.**
 - **The session carries our user id and role** (`AppUser`), so API code doesn't look the user up on
   every request. Changing someone's role or deactivating them ends their sessions, so it takes effect
-  on their next request (Phase 6).
+  on their next request.
 
 ## Sessions, CSRF and logout
 
@@ -168,14 +168,14 @@ skips existing rows, so it's safe to run twice. Tests and AWS don't have `db/see
   to see in one place and hard to forget on a new endpoint. Finer checks (whose entry is this?) live in
   `EditPolicy`, not in annotations.
 - **Errors are `application/problem+json`** (RFC 9457) with a `code` the frontend branches on:
-  `signed_out` (401: go to `/login`), `csrf` (403: reload the page), `forbidden` (403). Phase 4 uses the
-  same shape for validation and business-rule errors.
+  `signed_out` (401: go to `/login`), `csrf` (403: reload the page), `forbidden` (403). Validation and
+  business-rule errors use the same shape.
 - **`/api/me` answers from the session**, no database read: who you are, your role, your id.
 - **Sessions outlive deploys**, so the session principal (`AppUser`) is stored serialized in Postgres.
   Changes to it must stay serialization-compatible (adding a field is fine; renaming or removing isn't),
   or every open session breaks on the next deploy.
 
-## AWS access (Phase 3)
+## AWS access
 
 - **No stored AWS keys anywhere.** GitHub Actions signs in to AWS with GitHub's own short-lived token
   (OIDC). Each role trusts only specific runs of this one repository.
@@ -315,7 +315,7 @@ skips existing rows, so it's safe to run twice. Tests and AWS don't have `db/see
   push a workflow that deploys. The deploy role still can't do anything outside this project's
   resources and roles.
 
-## API errors (Phase 4)
+## API errors
 
 - **One shape for every error**: an RFC 9457 problem document (`application/problem+json`) with a
   stable `code` for the frontend and a `detail` written for a person. Validation adds
@@ -343,7 +343,7 @@ skips existing rows, so it's safe to run twice. Tests and AWS don't have `db/see
 ## Logging time
 
 - **Durations travel as text** (`"1.5"`, `"1:30"`, `"90m"`) and are read on the server, so rounding has
-  exactly one implementation (`Durations`, tested in Phase 1). Responses carry `minutes` to compute with
+  exactly one implementation (`Durations`, with its own tests). Responses carry `minutes` to compute with
   and `hours` to display.
 - **Every edit and delete names the version it was based on.** A stale copy gets 409 `stale` instead of
   overwriting someone else's change, whether that change was a second or an hour ago. (JPA's own
@@ -393,7 +393,7 @@ a week after it was submitted). With the per-person lock taken out, 39 of the 60
 reached 28 hours, and entries landed in submitted weeks. The same-version case still passes without
 it, because the entry's version column catches that one on its own.
 
-## The frontend (Phase 5)
+## The frontend
 
 - **TanStack Query for all server data.** Screens never call `fetch` themselves; hooks do, and every
   change says which cached weeks it makes stale, so the screen redraws from the server's answer instead
@@ -437,7 +437,7 @@ it, because the entry's version column catches that one on its own.
   server's answer replaces the week, so every way to add time disappears on its own. A refusal (say,
   submitted in another tab) reloads the week and keeps the server's message on screen.
 
-## Admin (Phase 6)
+## Admin
 
 - **The overview is people by weeks for a period** (a month by default, any range up to 27 weeks),
   with hours, status and totals per week and per person. Only days inside the period count: December
@@ -454,8 +454,10 @@ it, because the entry's version column catches that one on its own.
   `no-store`. Text starting with `=`, `+`, `-`, `@`, tab or carriage return gets a leading `'`, so
   a project called `=HYPERLINK(...)` arrives as text instead of running as a formula. Numbers are
   written as they are.
-- **Close books ("locked through" a date)**: nothing on or before it can be added, changed, deleted or
-  submitted, by anyone, admins included. Only up to today: you close a period that's over. It can be
+- **Close books ("locked through" a date)**: nothing on or before it can be added, changed or deleted,
+  by anyone, admins included. Submitting a week in a closed period is still allowed: it changes no
+  hours, and finance would rather have it submitted late than never. Reopening a week that's entirely
+  closed is refused, since nothing in it could change. Only up to today: you close a period that's over. It can be
   moved back or cleared, because mistakes happen, but only after a confirmation, and every change is
   in the audit trail with who, when and the optional reason.
 - **People are created at first sign-in and never deleted**: their time stays billable. Admins change
@@ -468,7 +470,7 @@ it, because the entry's version column catches that one on its own.
   but that's a convenience. The protection is the server: everything under `/api/admin` needs the
   admin role.
 
-## The timer (Phase 7)
+## The timer
 
 - **On the server, one per person.** A running timer is a row keyed by the person, so it survives
   reloads, a second tab, another device and deploys. Starting a second one is refused.
@@ -488,7 +490,7 @@ it, because the entry's version column catches that one on its own.
   have learned it). Like the other shortcuts it's ignored while typing or while a panel is open.
   The start form remembers the last project and task timed, so starting is usually `s`, Enter.
 
-## Polish (Phase 7)
+## Polish
 
 - **Every page has its own title** ("7 – 13 Dec 2026 · Timesheet", "People · Admin · Timesheet"):
   screen readers announce it on navigation, and tabs and history entries can be told apart.
@@ -499,4 +501,18 @@ it, because the entry's version column catches that one on its own.
   retried automatically; a refusal from our own rules (4xx) isn't.
 - **Empty states that say what to do**: no projects yet tells members an admin adds them (instead of
   empty pickers), and the projects screen says to create the first one.
+
+## API documentation
+
+- **The OpenAPI document is generated from the controllers** (springdoc), so it can't drift from the
+  code. A small config adds what the code can't say: sign-in and CSRF, and the shared error shape.
+  Each operation lists its own business-rule codes.
+- **Served under `/api/docs`** (`openapi.json` and Swagger UI), so it needs a signed-in member like
+  the rest of the API: an internal tool's map of endpoints isn't for the open internet. "Try it out"
+  uses your session and sends the CSRF header for you.
+- **A copy lives in `docs/openapi.json`** so the spec can be read on GitHub without running anything.
+  A test regenerates it and fails if the committed copy differs, with the command to refresh it.
+- **`docs/API.md`** is the readable version: conventions, endpoints, error codes, and sequence diagrams
+  of sign-in, logging time, a stale edit, submit and reopen, the timer, closing the books, and
+  changing someone's access.
 

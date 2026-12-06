@@ -19,11 +19,18 @@
         <node.version>v26.14.0</node.version>
         <!-- -DskipFrontend skips the npm build (backend-only work, backend CI job). -->
         <skipFrontend>false</skipFrontend>
+        <springdoc.version>3.2.1</springdoc.version>
     </properties>
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <!-- OpenAPI document and Swagger UI, generated from the controllers (served under /api/docs). -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

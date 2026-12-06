@@ -9,7 +9,8 @@ to run.
 **Try it:** `docker compose up --build`, then http://localhost:8080 (more below).
 
 The reasoning behind every choice, in more detail than here, is in [docs/DECISIONS.md](docs/DECISIONS.md),
-and the order it was built in is [docs/PLAN.md](docs/PLAN.md).
+and how it was built, stage by stage, is in [docs/HOW-IT-WAS-BUILT.md](docs/HOW-IT-WAS-BUILT.md). Diagrams of how it fits together are in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and the API, with sequence diagrams, in [docs/API.md](docs/API.md).
 
 ---
 
@@ -34,6 +35,11 @@ provider):
 `docker compose down -v` starts again from fresh sample data.
 
 ### Two minutes with it
+
+![Logging two entries from the keyboard with quick add](docs/guide/quick-add.gif)
+
+**New to it?** [docs/USER-GUIDE.md](docs/USER-GUIDE.md) walks through every screen, for members and
+admins, with screenshots and short recordings. Or try it yourself:
 
 1. As Alice, type in the box at the top: `acme/dev 1.5 fixed login bug` and press Enter. Then
    `tue acme/des 2 wireframes`. Projects and tasks match on their first letters; Tab completes.
@@ -101,6 +107,20 @@ provider):
 - **The CSV.** RFC 4180 quoting, a byte-order mark so Excel reads names correctly, and protection
   against *formula injection*: a project named `=HYPERLINK(...)` arrives as text, not as something
   that runs on the finance team's machine.
+
+### How I went about it
+
+I built it in small stages, each ending in something that worked, was tested and was merged, before
+starting the next. The parts that are hardest to change later came first: the data model, the rules
+for who can change what, and sign-in. Next came deploying to AWS, while the app was still small, so
+every feature after that shipped the same way. Then the API, the screens on top of it, the admin
+side, and only then the nice-to-haves (the timer, polish), so cutting them would never have left the
+core half-done. Each stage is a pull request, and most ended in a tagged release.
+
+A few things changed along the way: Google sign-in became Cognito, the timer moved to `s` because
+`t` was taken, and checking the admin screens in a browser changed how "missing" timesheets are
+counted. The stage-by-stage story, with what changed and why, is in
+[docs/HOW-IT-WAS-BUILT.md](docs/HOW-IT-WAS-BUILT.md).
 
 ---
 
@@ -233,6 +253,12 @@ cd frontend && npm test            # frontend only
 
 It runs in AWS, defined in Terraform ([infra/](infra/README.md)), released from GitHub Actions:
 
+![AWS architecture of the timesheet app](docs/architecture.svg)
+
+More views (inside the app, the release pipeline, the local setup) are in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The diagram is editable: [docs/architecture.drawio](docs/architecture.drawio)
+opens in draw.io and imports into Lucidchart.
+
 ```
 browser ─HTTPS─▶ CloudFront ─▶ load balancer ─▶ ECS Fargate (1 ARM task) ─TLS─▶ RDS Postgres
 ```
@@ -252,6 +278,13 @@ Was a real deployment gold-plating? The goal was one command, and that's `docker
 "something I'd actually use" includes how it ships, and deploying it surfaced real problems a laptop
 never would: the load balancer rewriting forwarded headers (which broke sign-in return addresses), and
 GitHub's identity-token format for the deploy roles.
+
+## The API
+
+The web app's backend is a JSON API under `/api`. [docs/API.md](docs/API.md) walks through it, with
+sequence diagrams of the main flows. The OpenAPI document is generated from the code and served at
+`/api/docs/openapi.json`, with Swagger UI at `/api/docs` (sign in first). A copy is in
+[docs/openapi.json](docs/openapi.json).
 
 ## Develop
 

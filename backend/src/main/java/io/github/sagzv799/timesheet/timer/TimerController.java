@@ -21,7 +21,13 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 /** Your own running timer. 204 from GET means none is running. */
+@Tag(name = "Timer", description = "Your running timer: at most one, kept on the server. Stopping it logs a time entry.")
 @RestController
 @RequestMapping("/api/timer")
 public class TimerController {
@@ -39,11 +45,16 @@ public class TimerController {
         this.timers = timers;
     }
 
+    @Operation(summary = "Your running timer", description = "With `startedAt` and the server's `now`, so a client can show elapsed time whatever its own clock says. 204 when no timer is running.")
+    @ApiResponse(responseCode = "200", description = "A timer is running.", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "204", description = "No timer is running.", content = @Content)
     @GetMapping
     public ResponseEntity<TimerService.TimerView> current(@AuthenticationPrincipal AppUser user) {
         return timers.current(user.getUserId()).map(ResponseEntity::ok).orElse(ResponseEntity.noContent().build());
     }
 
+    @Operation(summary = "Start a timer", description = "Refusals: 400 `invalid_task`, `validation`; 409 `timer_running`, `archived`.")
+    @ApiResponse(responseCode = "201", description = "Started.", useReturnTypeSchema = true)
     @PostMapping
     public ResponseEntity<TimerService.TimerView> start(@AuthenticationPrincipal AppUser user,
             @Valid @RequestBody StartRequest body) {
@@ -51,6 +62,8 @@ public class TimerController {
                 .body(timers.start(user.getUserId(), body.projectId(), body.taskId(), body.note()));
     }
 
+    @Operation(summary = "Stop the timer and log the time", description = "Logs a time entry through the same rules as POST /api/entries: the elapsed time rounded up to 15 minutes (at least 15), on `date`, the day it started where you are (defaults to the server's date; at most a day either side). Or send `duration` to log that instead. If logging is refused, the timer keeps running. Refusals: 400 `bad_day`, `invalid_duration`; 409 `no_timer`, `timer_too_long` (over 24 hours: send a `duration`), `period_locked` (on or before the books-closed date), `week_submitted` (the week is submitted), `archived`, `day_over_24h`.")
+    @ApiResponse(responseCode = "201", description = "Logged. `Location` is the new entry.", useReturnTypeSchema = true)
     @PostMapping("/stop")
     public ResponseEntity<EntryView> stop(@AuthenticationPrincipal AppUser user,
             @Valid @RequestBody(required = false) StopRequest body) {
@@ -59,6 +72,8 @@ public class TimerController {
         return ResponseEntity.created(URI.create("/api/entries/" + entry.getId())).body(EntryView.of(entry));
     }
 
+    @Operation(summary = "Discard the timer", description = "Nothing is logged. Refusals: 409 `no_timer`.")
+    @ApiResponse(responseCode = "204", description = "Discarded.", content = @Content)
     @DeleteMapping
     public ResponseEntity<Void> discard(@AuthenticationPrincipal AppUser user) {
         timers.discard(user.getUserId());

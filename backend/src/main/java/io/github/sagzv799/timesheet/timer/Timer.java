@@ -14,7 +14,7 @@ import jakarta.persistence.Transient;
 
 /**
  * A running timer. Keyed by the user, so a person can have at most one. Stopping it turns it into a
- * normal time entry (Phase 7).
+ * normal time entry (TimerService).
  */
 @Entity
 @Table(name = "timers")

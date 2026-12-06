@@ -7,7 +7,7 @@
 -- Entry dates are relative to the day the database was first seeded, so the week view has data in
 -- the current and previous week. `docker compose down -v` gives you a fresh copy.
 
--- People. The subjects are the fixed user ids in keycloak/timesheet-realm.json (Phase 2), so signing
+-- People. The subjects are the fixed user ids in keycloak/timesheet-realm.json, so signing
 -- in locally as alice lands on this alice.
 insert into users (email, name, role, oidc_issuer, oidc_subject) values
     ('alice@firm.test', 'Alice Martin', 'MEMBER', 'http://localhost:8081/realms/timesheet', '11111111-1111-4111-8111-111111111111'),

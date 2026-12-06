@@ -10,7 +10,11 @@ import org.springframework.web.server.ResponseStatusException;
 import io.github.sagzv799.timesheet.auth.AppUser;
 import io.github.sagzv799.timesheet.user.Role;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 /** Who is signed in. The React app calls this first: a 401 means "send them to /login". */
+@Tag(name = "Me", description = "Who is signed in.")
 @RestController
 @RequestMapping("/api/me")
 public class MeController {
@@ -18,6 +22,7 @@ public class MeController {
     public record Me(long id, String name, String email, Role role, boolean admin) {
     }
 
+    @Operation(summary = "Who is signed in", description = "Your id, name, email and role, from the session (no database read).")
     @GetMapping
     public Me me(@AuthenticationPrincipal AppUser user) {
         if (user == null) {
