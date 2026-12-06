@@ -54,12 +54,18 @@ resource "aws_cognito_user_pool" "main" {
 
   # Deleting the pool deletes every account in it. Terraform must be told explicitly first.
   deletion_protection = "ACTIVE"
+
+  # The default plan, written down: it's free up to 10,000 monthly users and allows a branded sign-in page.
+  user_pool_tier = "ESSENTIALS"
 }
 
 # The hosted sign-in page: https://<prefix>.auth.<region>.amazoncognito.com
 resource "aws_cognito_user_pool_domain" "main" {
   domain       = "${var.project}-${data.aws_caller_identity.current.account_id}"
   user_pool_id = aws_cognito_user_pool.main.id
+
+  # 2 is managed login, which can be branded (below); 1 is the old hosted UI.
+  managed_login_version = 2
 }
 
 resource "aws_cognito_user_pool_client" "app" {
@@ -107,5 +113,34 @@ resource "aws_ssm_parameter" "admin_emails" {
 
   lifecycle {
     ignore_changes = [value]
+  }
+}
+
+# ---------------------------------------------------------------------------------------------------
+# How the sign-in page looks. Managed login (Cognito's newer hosted pages) can be branded: the app's
+# teal, its logo, a light page. settings.json is AWS's documented example with our colours swapped in
+# (colours are RRGGBBAA). Managed login needs the Essentials plan, which is free up to 10,000 monthly
+# users; to change the look, edit settings.json or the logo and release as usual.
+# ---------------------------------------------------------------------------------------------------
+
+resource "aws_cognito_managed_login_branding" "app" {
+  user_pool_id = aws_cognito_user_pool.main.id
+  client_id    = aws_cognito_user_pool_client.app.id
+
+  # Round-tripped so formatting and key order never show up as a change.
+  settings = jsonencode(jsondecode(file("${path.module}/branding/settings.json")))
+
+  asset {
+    category   = "FORM_LOGO"
+    color_mode = "LIGHT"
+    extension  = "SVG"
+    bytes      = filebase64("${path.module}/../frontend/public/logo.svg")
+  }
+
+  asset {
+    category   = "FAVICON_SVG"
+    color_mode = "LIGHT"
+    extension  = "SVG"
+    bytes      = filebase64("${path.module}/../frontend/public/logo.svg")
   }
 }

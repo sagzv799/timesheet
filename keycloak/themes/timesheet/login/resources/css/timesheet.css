@@ -1,0 +1,102 @@
+/* The timesheet app's look on Keycloak's sign-in page: light background, white card, teal buttons. */
+
+:root {
+  --ts-accent: #0d9488;
+  --ts-accent-dark: #0f766e;
+  --ts-text: #0f172a;
+  --ts-muted: #64748b;
+  --pf-v5-global--FontFamily--text: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --pf-v5-global--FontFamily--heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --pf-v5-global--primary-color--100: var(--ts-accent);
+  --pf-v5-global--primary-color--200: var(--ts-accent-dark);
+  --pf-v5-global--link--Color: var(--ts-accent);
+  --pf-v5-global--link--Color--hover: var(--ts-accent-dark);
+}
+
+body#keycloak-bg {
+  background-image: radial-gradient(60rem 30rem at 50% -10%, rgb(13 148 136 / 14%), transparent);
+  background-color: #f8fafc;
+  color: var(--ts-text);
+}
+
+.pf-v5-c-login,
+.pf-v5-c-login__container {
+  background: none;
+}
+
+/* The logo and name above the card */
+#kc-header {
+  padding-top: 2rem;
+  --pf-v5-c-login__header--Color: var(--ts-text);
+  color: var(--ts-text);
+}
+
+#kc-header-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--ts-text) !important;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+#kc-header-wrapper::before {
+  content: "";
+  width: 56px;
+  height: 56px;
+  background: url("../img/logo.svg") center / contain no-repeat;
+}
+
+/* The card */
+.pf-v5-c-login__main {
+  border-radius: 1rem;
+  border: 1px solid rgb(15 23 42 / 10%) !important;
+  box-shadow: 0 20px 50px -20px rgb(15 23 42 / 25%);
+  background: #ffffff;
+  overflow: hidden;
+}
+
+/* Keycloak draws a 4px blue bar along the top of the card's header; the card's border is enough. */
+.pf-v5-c-login__main-header {
+  border-top: 0 !important;
+}
+
+#kc-page-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--ts-text);
+}
+
+.pf-v5-c-form__label-text {
+  font-weight: 600;
+  color: var(--ts-text);
+}
+
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--BorderRadius: 0.5rem;
+  border-radius: 0.5rem;
+}
+
+/* The sign-in button */
+.pf-v5-c-button.pf-m-primary {
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--ts-accent);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--ts-accent-dark);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--ts-accent-dark);
+  --pf-v5-c-button--m-primary--active--BackgroundColor: var(--ts-accent-dark);
+  --pf-v5-c-button--BorderRadius: 0.5rem;
+  font-weight: 600;
+  padding-block: 0.6rem;
+}
+
+/* A note that this is the local test sign-in, under the card */
+#kc-form-login::after {
+  content: "Local test sign-in · try alice / alice or dana / dana";
+  display: block;
+  padding-top: 1rem;
+  font-size: 0.85rem;
+  color: var(--ts-muted);
+  text-align: center;
+}

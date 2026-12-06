@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { BrowserRouter, Link, NavLink } from 'react-router'
 import AppRoutes from './AppRoutes'
 import HeaderTimer from './timer/HeaderTimer'
@@ -54,14 +54,17 @@ export default function App() {
 
   switch (state.kind) {
     case 'loading':
-      return <p className="centered" role="status">Loading…</p>
+      return (
+        <Welcome>
+          <p role="status" className="welcome-status">Loading…</p>
+        </Welcome>
+      )
     case 'unavailable':
       return (
-        <main className="centered">
-          <h1>Timesheet</h1>
-          <p role="alert">Can't reach the server right now. Try again in a moment.</p>
-          <button type="button" onClick={() => window.location.reload()}>Retry</button>
-        </main>
+        <Welcome>
+          <p role="alert" className="notice notice-error">Can't reach the server right now. Try again in a moment.</p>
+          <button type="button" className="primary welcome-button" onClick={() => window.location.reload()}>Retry</button>
+        </Welcome>
       )
     case 'signedOut':
       return <SignedOut notice={state.notice} />
@@ -70,19 +73,33 @@ export default function App() {
   }
 }
 
+/** The page around signing in: the logo, what the app is, and whatever comes next. */
+function Welcome({ children }: { children: ReactNode }) {
+  return (
+    <main className="welcome">
+      <div className="welcome-card">
+        <img src="/logo.svg" alt="" className="welcome-logo" width={56} height={56} />
+        <h1>Timesheet</h1>
+        <p className="welcome-tagline">Log your hours, see your week add up, and submit it on Friday.</p>
+        {children}
+      </div>
+    </main>
+  )
+}
+
 function SignedOut({ notice }: { notice?: Notice }) {
   return (
-    <main className="centered">
-      <h1>Timesheet</h1>
+    <Welcome>
       {notice && (
         <p role={notice.tone === 'error' ? 'alert' : 'status'} className={`notice notice-${notice.tone}`}>
           {notice.text}
         </p>
       )}
-      <button type="button" className="primary" onClick={signIn} autoFocus>
+      <button type="button" className="primary welcome-button" onClick={signIn} autoFocus>
         Sign in
       </button>
-    </main>
+      <p className="welcome-footnote">Use your work account. Ask an admin if you haven't been added yet.</p>
+    </Welcome>
   )
 }
 
@@ -94,7 +111,10 @@ function SignedIn({ me }: { me: Me }) {
       <a href="#main" className="skip-link">Skip to content</a>
       <header className="app-header">
         <span className="app-nav">
-          <Link to="/" className="app-name">Timesheet</Link>
+          <Link to="/" className="app-name">
+            <img src="/logo.svg" alt="" width={24} height={24} />
+            Timesheet
+          </Link>
           {me.admin && (
             <nav aria-label="Main">
               <Link to="/">My week</Link>

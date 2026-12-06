@@ -289,6 +289,10 @@ skips existing rows, so it's safe to run twice. Tests and AWS don't have `db/see
 - **The client secret is in Terraform state.** Cognito generates it, so Terraform has to read it to
   hand it to ECS through Secrets Manager. The state lives in the encrypted, private state bucket. The
   Secrets Manager copy is write-only, so the read-only plan role never needs to read secrets.
+- **The sign-in page is branded** with Cognito's managed login: the app's teal, its logo and a light
+  page, set in Terraform (`infra/branding/settings.json` plus the logo). Managed login needs the
+  Essentials plan, which is free up to 10,000 monthly users. Locally, Keycloak gets a small theme
+  (`keycloak/themes/timesheet`) on top of its own, so a reviewer sees the same look.
 - **Admins** are still a Parameter Store list of emails, so nobody's email is in the repository.
 - **A test boots the whole app with the `aws` profile** (`AwsProfileStartupTest`), so a broken
   `application-aws.yml` fails the build instead of producing a container that won't start in ECS.

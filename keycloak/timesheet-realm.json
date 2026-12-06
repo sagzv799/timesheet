@@ -1,7 +1,8 @@
 {
   "realm": "timesheet",
   "enabled": true,
-  "displayName": "Timesheet (local)",
+  "displayName": "Timesheet",
+  "loginTheme": "timesheet",
   "sslRequired": "none",
   "registrationAllowed": false,
   "resetPasswordAllowed": false,

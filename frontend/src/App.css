@@ -1,8 +1,70 @@
-.centered {
-  max-width: 28rem;
-  margin: 15vh auto 0;
-  padding: 0 1.5rem;
+/* ---- signing in, loading, server unreachable ---- */
+
+.welcome {
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  max-width: none;
+  padding: 2rem 1.25rem;
+  background:
+    radial-gradient(60rem 30rem at 50% -10%, color-mix(in srgb, #0d9488 14%, transparent), transparent),
+    color-mix(in srgb, #0d9488 3%, Canvas);
+}
+
+.welcome-card {
+  width: 100%;
+  max-width: 24rem;
+  box-sizing: border-box;
+  padding: 2.5rem 2rem 2rem;
+  border-radius: 1rem;
+  background: Canvas;
+  border: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  box-shadow: 0 20px 50px -20px rgb(15 23 42 / 25%);
   text-align: center;
+}
+
+.welcome-logo {
+  display: block;
+  margin: 0 auto 1rem;
+}
+
+.welcome-card h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  letter-spacing: -0.01em;
+}
+
+.welcome-tagline {
+  margin: 0.5rem 0 1.75rem;
+  opacity: 0.75;
+  line-height: 1.45;
+}
+
+.welcome-card .notice {
+  margin: 0 0 1.25rem;
+  text-align: left;
+}
+
+.welcome-button {
+  width: 100%;
+  font-weight: 600;
+}
+
+.welcome-button:hover {
+  background: #0f766e;
+  border-color: #0f766e;
+}
+
+.welcome-footnote {
+  margin: 1.25rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.65;
+}
+
+.welcome-status {
+  opacity: 0.7;
 }
 
 .app-header {
@@ -16,6 +78,9 @@
 }
 
 .app-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   font-weight: 600;
 }
 
