@@ -190,11 +190,21 @@ You can't change your own account, so there's always at least one admin left.
 
 ### Projects and tasks
 
-Create projects (a short code like `ACME`, a name, the client, and whether it's billable) and add their
-tasks. **Archive** a project or task when work on it ends: nobody can log new time on it, but time
-already logged stays as it is. Archived ones can be shown and unarchived.
+Press **New project** and fill in the form. Each field has a short tip under it:
 
-![The projects page](guide/12-projects.png)
+- **Code**: a short, unique tag like `ACME`, which people type when logging time (`acme/dev 1.5`). 2 to
+  20 letters, digits or dashes. It **can't be changed later**, so pick it with care.
+- **Name**: what the work is, like "Website rebuild". People see it next to the code when they pick a
+  project.
+- **Client**: who the work is for, like "Acme Corp". For internal work, use the firm's own name. It's a
+  column in the CSV export.
+- **Billable**: untick it for time the client isn't charged for, like internal work or training.
+
+![The projects page, with the form for a new project](guide/12-projects.png)
+
+Then add the project's tasks in its card below. **Edit** changes the name, client or billable later.
+**Archive** a project or task when work on it ends: nobody can log new time on it, but time already
+logged stays as it is. Archived ones can be shown and unarchived.
 
 ---
 
