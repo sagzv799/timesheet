@@ -28,12 +28,15 @@ export default function App() {
     const params = new URLSearchParams(window.location.search)
     const signinError = params.get('signin_error')
     const justSignedOut = params.has('signed_out')
-    clearAuthParams()
 
     let cancelled = false
     fetchMe()
       .then((me) => {
         if (cancelled) return
+        // Only now, once this answer is the one used: in development React runs this effect twice, and
+        // clearing the address straight away would leave the second run nothing to explain, so it would
+        // send a refused person straight back to sign-in, over and over.
+        clearAuthParams()
         if (me) {
           setState({ kind: 'signedIn', me })
         } else if (signinError) {

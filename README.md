@@ -189,6 +189,11 @@ There are about 390 backend tests and 150 frontend tests, focused on the things 
 - **The concurrency test** described above.
 - **Security:** CSRF, cookie flags over real HTTP, the sign-in rules, and the database user's permissions.
 - **The screens:** keyboard paths, focus, and what can and can't be edited.
+- **End to end:** 29 scenarios in Gherkin, run by Playwright in a real browser against the running app:
+  signing in through Keycloak, logging time three ways, the timer, submitting and reopening, and the
+  admin screens. Each scenario makes its own people and projects, so they run in parallel and can
+  be rerun safely. See [e2e/README.md](e2e/README.md) for how to run them, what they cover, and the
+  steps for writing more.
 
 I also used every screen in a real browser before calling it done. That caught a handful of bugs the
 tests had missed, and the behavioural ones now have tests of their own.
@@ -196,6 +201,7 @@ tests had missed, and the behavioural ones now have tests of their own.
 ```bash
 cd backend && ./mvnw verify        # backend, plus the frontend built into the jar (needs Docker)
 cd frontend && npm test            # frontend only
+cd e2e && npm test                 # end to end, against `docker compose up`
 ```
 
 ## How I built it
