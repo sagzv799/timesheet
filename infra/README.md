@@ -13,11 +13,12 @@ browser ─HTTPS─▶ CloudFront ─HTTP + secret header─▶ load balancer �
 
 ```bash
 cd infra
-terraform init -backend-config=backend.hcl
+terraform init -backend-config=backend.hcl -backend-config="bucket=timesheet-tfstate-<account id>"
 terraform plan
 ```
 
-Releases apply it from GitHub Actions with the new image tag (`-var image_tag=v1.2.3`).
+Releases apply it from GitHub Actions with the new image tag (`-var image_tag=v1.2.3`). The workflows
+read the AWS account from the `AWS_ACCOUNT_ID` repository variable and skip every AWS step without it.
 
 **Applying by hand after the first release:** always pass the live version, or Terraform will scale
 the app down to zero (no image tag means "nothing released yet"):

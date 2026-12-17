@@ -1,5 +1,4 @@
-# Not secret: bucket and key only. Created by infra/bootstrap.
-bucket       = "timesheet-tfstate-ACCOUNT_ID"
+# The bucket (timesheet-tfstate-<account id>, created by infra/bootstrap) is passed at init time.
 key          = "main/terraform.tfstate"
 region       = "us-east-1"
 encrypt      = true

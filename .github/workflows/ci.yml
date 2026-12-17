@@ -115,17 +115,17 @@ jobs:
 
       # Pull requests show what they'd change in AWS. Read-only role: it can't change anything.
       - name: Sign in to AWS (read-only)
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.AWS_ACCOUNT_ID != ''
         uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ env.AWS_PLAN_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Plan
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.AWS_ACCOUNT_ID != ''
         working-directory: infra
         run: |
-          terraform init -input=false -backend-config=backend.hcl
+          terraform init -input=false -backend-config=backend.hcl -backend-config="bucket=timesheet-tfstate-${{ vars.AWS_ACCOUNT_ID }}"
           # Plan against the release that's live now, so the diff is only this PR's infrastructure changes.
           live=$(terraform output -raw live_image_tag 2>/dev/null || true)
           args=()
