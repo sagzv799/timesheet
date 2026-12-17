@@ -13,6 +13,12 @@
   --pf-v5-global--link--Color--hover: var(--ts-accent-dark);
 }
 
+/* Inputs reset PatternFly's primary colour to its own blue, so their focus line is set here. */
+.pf-v5-c-form-control.pf-v5-c-form-control {
+  --pf-v5-c-form-control--focus--after--BorderBottomColor: var(--ts-accent);
+  --pf-v5-c-form-control--hover--after--BorderBottomColor: var(--ts-accent);
+}
+
 body#keycloak-bg {
   background-image: radial-gradient(60rem 30rem at 50% -10%, rgb(13 148 136 / 14%), transparent);
   background-color: #f8fafc;
